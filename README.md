@@ -2,7 +2,9 @@
 
 Welcome to **Ruz Hub**!
 
-This is where we share our scripts, updates, and supported games. We're always working on improving things and adding new features.
+Ruz Hub has been in development for **4 consecutive months**, with a lot of time, effort, and dedication put into making it what it is today.
+
+We're constantly working on improving our scripts, fixing issues, and bringing new features.
 
 ### Features
 - Easy-to-use interface
