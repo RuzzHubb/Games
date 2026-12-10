@@ -1,35 +1,37 @@
-local v2 = loadstring(game:HttpGet("https://sirius.menu/rayfield"))():CreateWindow({
+-- RuzHub | 99 Nights in the Forest
+
+local Window = loadstring(game:HttpGet("https://sirius.menu/rayfield"))():CreateWindow({
 	Name = "RuzHub - 99 nights",
-	LoadingTitle = "Loading Optimized Hub...",
-	LoadingSubtitle = "by Zombie",
+	LoadingTitle = "in Beta",
+	LoadingSubtitle = "by Zoombie",
 	Theme = "Dark",
 	ToggleUIKeybind = "K"
 })
-local v3 = v2:CreateTab("Auto Farm", 4483362458)
-local Troll = v2:CreateTab("Troll", 4483362458)
-local t1 = {
-	value1 = v2:CreateTab("Bring", 4483362458)
+local AutoFarmTab = Window:CreateTab("Auto Farm", 4483362458)
+local TrollTab = Window:CreateTab("Troll", 4483362458)
+local Config = {
+	BringTab = Window:CreateTab("Bring", 4483362458)
 }
-local Hostile = v2:CreateTab("Hostile", 4483362458)
-local v6 = v2:CreateTab("Neutral & Passive", 4483362458)
-local v7 = v2:CreateTab("Items & Food", 4483362458)
-local v8 = v2:CreateTab("ESP Settings", 4483362458)
-local Player = v2:CreateTab("Player", 4483362458)
+local HostileTab = Window:CreateTab("Hostile", 4483362458)
+local EntityTab = Window:CreateTab("Neutral & Passive", 4483362458)
+local ItemsTab = Window:CreateTab("Items & Food", 4483362458)
+local ESPSettingsTab = Window:CreateTab("ESP Settings", 4483362458)
+local PlayerTab = Window:CreateTab("Player", 4483362458)
 
-t1.value2 = game:GetService("Players")
-t1.value3 = game:GetService("Workspace")
-t1.value4 = game:GetService("RunService")
-t1.value5 = t1.value2.LocalPlayer
-t1.value6 = game:GetService("ReplicatedStorage")
-t1.value7 = game:GetService("VirtualInputManager")
-t1.value8 = workspace.CurrentCamera
-t1.value9 = t1.value6:FindFirstChild("RemoteEvents")
+Config.Players = game:GetService("Players")
+Config.Workspace = game:GetService("Workspace")
+Config.RunService = game:GetService("RunService")
+Config.LocalPlayer = Config.Players.LocalPlayer
+Config.ReplicatedStorage = game:GetService("ReplicatedStorage")
+Config.VirtualInput = game:GetService("VirtualInputManager")
+Config.Camera = workspace.CurrentCamera
+Config.ToolDamageRemote = Config.ReplicatedStorage:FindFirstChild("RemoteEvents")
 
-if t1.value9 then
-	t1.value9 = t1.value9:FindFirstChild("ToolDamageObject")
+if Config.ToolDamageRemote then
+	Config.ToolDamageRemote = Config.ToolDamageRemote:FindFirstChild("ToolDamageObject")
 end
 
-t1.value10 = {
+Config.AxePriority = {
 	["Old Axe"] = 1,
 	["Good Axe"] = 2,
 	["Ice Axe"] = 3,
@@ -38,10 +40,10 @@ t1.value10 = {
 	["Freezing Axe"] = 6,
 	["Admin Axe"] = 7
 }
-t1.value11 = false
-t1.value12 = 30
-t1.value13 = 0.3
-t1.value14 = {
+Config.AutoLootEnabled = false
+Config.LootRange = 30
+Config.LootDelay = 0.3
+Config.LootCategories = {
 	Fuel = true,
 	Scrap = true,
 	Weapons = true,
@@ -53,30 +55,30 @@ t1.value14 = {
 	Materials = true,
 	Keys = true
 }
-t1.value15 = nil
-t1.value16 = {
+Config.FlightGyro = nil
+Config.SackCapacity = {
 	["Old Sack"] = 5,
 	["Good Sack"] = 15,
 	["Infernal Sack"] = 20,
 	["Giant Sack"] = 25,
 	["Admin Sack"] = 99999
 }
-t1.value17 = false
-t1.value18 = Color3.fromRGB(0, 255, 255)
-t1.value19 = false
-t1.value20 = 16
-t1.value21 = false
-t1.value22 = 50
-t1.value23 = false
-t1.value24 = 50
-t1.value25 = nil
-t1.value26 = nil
-t1.value15 = nil
+Config.PlayerESPEnabled = false
+Config.PlayerESPColor = Color3.fromRGB(0, 255, 255)
+Config.WalkSpeedEnabled = false
+Config.CustomWalkSpeed = 16
+Config.JumpPowerEnabled = false
+Config.CustomJumpPower = 50
+Config.FlightEnabled = false
+Config.FlightSpeed = 50
+Config.FlightConnection = nil
+Config.FlightVelocity = nil
+Config.FlightGyro = nil
 
-function t1.value27(p1)
-	t1.value23 = p1
+function Config.SetFlight(p1)
+	Config.FlightEnabled = p1
 
-	local Character = t1.value5.Character
+	local Character = Config.LocalPlayer.Character
 
 	if not Character then
 		return
@@ -89,18 +91,18 @@ function t1.value27(p1)
 		return
 	end
 
-	if t1.value23 then
+	if Config.FlightEnabled then
 		Humanoid.PlatformStand = true
-		t1.value15 = Instance.new("BodyGyro")
-		t1.value15.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
-		t1.value15.P = 90000
-		t1.value15.D = 1000
-		t1.value15.Parent = HumanoidRootPart
-		t1.value26 = Instance.new("BodyVelocity")
-		t1.value26.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
-		t1.value26.P = 50000
-		t1.value26.Parent = HumanoidRootPart
-		t1.value25 = t1.value4.RenderStepped:Connect(function()
+		Config.FlightGyro = Instance.new("BodyGyro")
+		Config.FlightGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+		Config.FlightGyro.P = 90000
+		Config.FlightGyro.D = 1000
+		Config.FlightGyro.Parent = HumanoidRootPart
+		Config.FlightVelocity = Instance.new("BodyVelocity")
+		Config.FlightVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+		Config.FlightVelocity.P = 50000
+		Config.FlightVelocity.Parent = HumanoidRootPart
+		Config.FlightConnection = Config.RunService.RenderStepped:Connect(function()
 			if not (not Character.Parent or Humanoid.Health <= 0) then
 				local CurrentCamera = workspace.CurrentCamera
 
@@ -115,15 +117,15 @@ function t1.value27(p1)
 						local v19 = CurrentCamera.CFrame.RightVector * X + LookVector * -Z
 
 						if v19.Magnitude > 0.01 then
-							t1.value26.Velocity = v19.Unit * t1.value24
+							Config.FlightVelocity.Velocity = v19.Unit * Config.FlightSpeed
 						else
-							t1.value26.Velocity = Vector3.zero
+							Config.FlightVelocity.Velocity = Vector3.zero
 						end
 					else
-						t1.value26.Velocity = Vector3.zero
+						Config.FlightVelocity.Velocity = Vector3.zero
 					end
 
-					t1.value15.CFrame = CurrentCamera.CFrame
+					Config.FlightGyro.CFrame = CurrentCamera.CFrame
 
 					return
 				else
@@ -131,37 +133,37 @@ function t1.value27(p1)
 				end
 			end
 
-			if t1.value25 then
-				t1.value25:Disconnect()
+			if Config.FlightConnection then
+				Config.FlightConnection:Disconnect()
 			end
 
-			if t1.value26 then
-				t1.value26:Destroy()
+			if Config.FlightVelocity then
+				Config.FlightVelocity:Destroy()
 			end
 
-			if not t1.value15 then
+			if not Config.FlightGyro then
 				Humanoid.PlatformStand = false
 
 				return
 			end
 
-			t1.value15:Destroy()
+			Config.FlightGyro:Destroy()
 			Humanoid.PlatformStand = false
 		end)
 
 		return
 	end
 
-	if t1.value25 then
-		t1.value25:Disconnect()
+	if Config.FlightConnection then
+		Config.FlightConnection:Disconnect()
 	end
 
-	if t1.value26 then
-		t1.value26:Destroy()
+	if Config.FlightVelocity then
+		Config.FlightVelocity:Destroy()
 	end
 
-	if t1.value15 then
-		t1.value15:Destroy()
+	if Config.FlightGyro then
+		Config.FlightGyro:Destroy()
 	end
 
 	if not Humanoid then
@@ -171,34 +173,34 @@ function t1.value27(p1)
 	Humanoid.PlatformStand = false
 end
 
-t1.value5.CharacterAdded:Connect(function(_)
-	if not t1.value23 then
+Config.LocalPlayer.CharacterAdded:Connect(function(_)
+	if not Config.FlightEnabled then
 		return
 	end
 
-	t1.value27(false)
+	Config.SetFlight(false)
 	task.wait(1)
-	t1.value27(true)
+	Config.SetFlight(true)
 end)
-t1.value28 = false
-t1.value29 = "Old Axe"
-t1.value30 = 5
-t1.value31 = nil
-t1.value32 = false
-t1.value33 = nil
-t1.value34 = false
-t1.value35 = 0
-t1.value36 = 0.4
+Config.AutoChopEnabled = false
+Config.SelectedAxe = "Old Axe"
+Config.ChopRate = 5
+Config.CurrentTree = nil
+Config.AutoChop = false
+Config.TargetTree = nil
+Config.IsMovingToTree = false
+Config.LastSwingTime = 0
+Config.SwingInterval = 0.4
 
-function t1.value37()
-	local Character = t1.value5.Character
+function Config.UpdateWalkSpeed()
+	local Character = Config.LocalPlayer.Character
 
 	if Character then
 		local Humanoid = Character:FindFirstChild("Humanoid")
 
 		if Humanoid then
-			if t1.value19 then
-				Humanoid.WalkSpeed = t1.value20
+			if Config.WalkSpeedEnabled then
+				Humanoid.WalkSpeed = Config.CustomWalkSpeed
 
 				return
 			else
@@ -211,15 +213,15 @@ function t1.value37()
 		end
 	end
 end
-function t1.value38()
-	local Character = t1.value5.Character
+function Config.UpdateJumpPower()
+	local Character = Config.LocalPlayer.Character
 
 	if Character then
 		local Humanoid = Character:FindFirstChild("Humanoid")
 
 		if Humanoid then
-			if t1.value21 then
-				Humanoid.JumpPower = t1.value22
+			if Config.JumpPowerEnabled then
+				Humanoid.JumpPower = Config.CustomJumpPower
 				Humanoid.UseJumpPower = true
 
 				return
@@ -235,15 +237,15 @@ function t1.value38()
 	end
 end
 
-t1.value5.CharacterAdded:Connect(function()
+Config.LocalPlayer.CharacterAdded:Connect(function()
 	task.wait(0.5)
-	t1.value37()
-	t1.value38()
+	Config.UpdateWalkSpeed()
+	Config.UpdateJumpPower()
 end)
-t1.value39 = false
+Config.LootStatusEnabled = false
 
-local function v24()
-	local Character = t1.value5.Character
+local function GetAutoLootTag()
+	local Character = Config.LocalPlayer.Character
 
 	if Character then
 		local Head = Character:FindFirstChild("Head") or Character:FindFirstChild("HumanoidRootPart")
@@ -274,7 +276,7 @@ local function v24()
 				TextLabel.TextStrokeTransparency = 0
 				TextLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
 				TextLabel.Text = "AutoLoot: Initializing..."
-				TextLabel.Visible = t1.value39
+				TextLabel.Visible = Config.LootStatusEnabled
 				TextLabel.Parent = BillboardGui
 
 				return BillboardGui
@@ -287,11 +289,11 @@ local function v24()
 	end
 end
 
-t1.value40 = nil
-t1.value40 = {}
+Config.PlayerHighlights = nil
+Config.PlayerHighlights = {}
 
-function t1.value41(p2)
-	if p2 == t1.value5 then
+function Config.CreatePlayerESP(p2)
+	if p2 == Config.LocalPlayer then
 		return
 	end
 
@@ -301,12 +303,12 @@ function t1.value41(p2)
 		return
 	end
 
-	if not t1.value40[p2] then
+	if not Config.PlayerHighlights[p2] then
 		v34 = Instance.new("Highlight")
 		v34.Parent = Character
-		v34.FillColor = t1.value18
+		v34.FillColor = Config.PlayerESPColor
 		v34.FillTransparency = 0.3
-		v34.OutlineColor = t1.value18
+		v34.OutlineColor = Config.PlayerESPColor
 		v34.OutlineTransparency = 0.1
 		v34.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 		v35 = Instance.new("BillboardGui")
@@ -324,8 +326,8 @@ function t1.value41(p2)
 		v36.TextStrokeTransparency = 0
 		v36.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
 		v36.Text = string.format("%s\n[%s]", p2.Name, p2.DisplayName or "")
-		v36.TextColor3 = t1.value18
-		t1.value40[p2] = {
+		v36.TextColor3 = Config.PlayerESPColor
+		Config.PlayerHighlights[p2] = {
 			Highlight = v34,
 			Billboard = v35,
 			Label = v36
@@ -334,7 +336,7 @@ function t1.value41(p2)
 		return
 	end
 
-	local v31 = t1.value40[p2]
+	local v31 = Config.PlayerHighlights[p2]
 
 	if v31.Highlight then
 		v31.Highlight:Destroy()
@@ -344,14 +346,14 @@ function t1.value41(p2)
 		v31.Billboard:Destroy()
 	end
 
-	t1.value40[p2] = nil
+	Config.PlayerHighlights[p2] = nil
 
 	local Highlight = Instance.new("Highlight")
 
 	Highlight.Parent = Character
-	Highlight.FillColor = t1.value18
+	Highlight.FillColor = Config.PlayerESPColor
 	Highlight.FillTransparency = 0.3
-	Highlight.OutlineColor = t1.value18
+	Highlight.OutlineColor = Config.PlayerESPColor
 	Highlight.OutlineTransparency = 0.1
 	Highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 
@@ -373,86 +375,86 @@ function t1.value41(p2)
 	TextLabel.TextStrokeTransparency = 0
 	TextLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
 	TextLabel.Text = string.format("%s\n[%s]", p2.Name, p2.DisplayName or "")
-	TextLabel.TextColor3 = t1.value18
-	t1.value40[p2] = {
+	TextLabel.TextColor3 = Config.PlayerESPColor
+	Config.PlayerHighlights[p2] = {
 		Highlight = Highlight,
 		Billboard = BillboardGui,
 		Label = TextLabel
 	}
 end
 
-t1.value42 = nil
+Config.RemovePlayerESP = nil
 
-function t1.value42(p3)
-	if not t1.value40[p3] then
+function Config.RemovePlayerESP(p3)
+	if not Config.PlayerHighlights[p3] then
 		return
 	end
 
-	if t1.value40[p3].Highlight then
-		t1.value40[p3].Highlight:Destroy()
+	if Config.PlayerHighlights[p3].Highlight then
+		Config.PlayerHighlights[p3].Highlight:Destroy()
 	end
 
-	if t1.value40[p3].Billboard then
-		t1.value40[p3].Billboard:Destroy()
+	if Config.PlayerHighlights[p3].Billboard then
+		Config.PlayerHighlights[p3].Billboard:Destroy()
 	end
 
-	t1.value40[p3] = nil
+	Config.PlayerHighlights[p3] = nil
 end
-function t1.value43()
-	if t1.value17 then
+function Config.UpdatePlayerESP()
+	if Config.PlayerESPEnabled then
 		local pairs_ = pairs
-		local value2 = t1.value2
+		local value2 = Config.Players
 
 		for _, player in pairs_(value2.GetPlayers(value2)) do
-			if player ~= t1.value5 then
+			if player ~= Config.LocalPlayer then
 				if player.Character then
-					if t1.value40[player] then
-						if t1.value40[player].Highlight then
-							t1.value40[player].Highlight.FillColor = t1.value18
-							t1.value40[player].Highlight.OutlineColor = t1.value18
+					if Config.PlayerHighlights[player] then
+						if Config.PlayerHighlights[player].Highlight then
+							Config.PlayerHighlights[player].Highlight.FillColor = Config.PlayerESPColor
+							Config.PlayerHighlights[player].Highlight.OutlineColor = Config.PlayerESPColor
 						end
 
-						if t1.value40[player].Label then
-							t1.value40[player].Label.TextColor3 = t1.value18
+						if Config.PlayerHighlights[player].Label then
+							Config.PlayerHighlights[player].Label.TextColor3 = Config.PlayerESPColor
 						end
 					else
-						t1.value41(player)
+						Config.CreatePlayerESP(player)
 					end
 				else
-					t1.value42(player)
+					Config.RemovePlayerESP(player)
 				end
 			end
 		end
 	else
-		for k, _ in pairs(t1.value40) do
-			t1.value42(k)
+		for k, _ in pairs(Config.PlayerHighlights) do
+			Config.RemovePlayerESP(k)
 		end
 	end
 end
 
-t1.value2.PlayerAdded:Connect(function(player)
+Config.Players.PlayerAdded:Connect(function(player)
 	player.CharacterAdded:Connect(function()
-		if not t1.value17 then
+		if not Config.PlayerESPEnabled then
 			return
 		end
 
 		task.wait(0.5)
-		t1.value41(player)
+		Config.CreatePlayerESP(player)
 	end)
 end)
-t1.value2.PlayerRemoving:Connect(function(player)
-	t1.value42(player)
+Config.Players.PlayerRemoving:Connect(function(player)
+	Config.RemovePlayerESP(player)
 end)
-t1.value4.RenderStepped:Connect(function()
-	if not t1.value17 then
+Config.RunService.RenderStepped:Connect(function()
+	if not Config.PlayerESPEnabled then
 		return
 	end
 
-	t1.value43()
+	Config.UpdatePlayerESP()
 end)
-t1.value44 = 500
-t1.value45 = true
-t1.value46 = {
+Config.MaxESPDistance = 500
+Config.ShowESPLabels = true
+Config.ESPFilters = {
 	Hostile = false,
 	Neutral = false,
 	Passive = false,
@@ -472,7 +474,7 @@ t1.value46 = {
 	Ammo = false,
 	Warm = false
 }
-t1.value47 = {
+Config.ESPColors = {
 	Hostile = Color3.fromRGB(255, 0, 0),
 	Neutral = Color3.fromRGB(255, 255, 0),
 	Passive = Color3.fromRGB(0, 255, 0),
@@ -492,7 +494,7 @@ t1.value47 = {
 	Ammo = Color3.fromRGB(255, 0, 255),
 	Warm = Color3.fromRGB(0, 206, 209)
 }
-t1.value48 = {
+Config.HostileEntities = {
 	Wolf = true,
 	["Alpha Wolf"] = true,
 	Bear = true,
@@ -519,34 +521,34 @@ t1.value48 = {
 	["Evil Bunny"] = true,
 	["Shadow Cultist"] = true
 }
-t1.value49 = {
+Config.NeutralEntities = {
 	Mammoth = true,
 	["Mossy Mammoth"] = true
 }
-t1.value50 = {
+Config.PassiveEntities = {
 	Bunny = true,
 	Horse = true,
 	Turkey = true,
 	Chick = true,
 	Kiwi = true
 }
-t1.value51 = {
+Config.TraderEntities = {
 	["Pelt Trader"] = true,
 	["Furniture Trader"] = true,
 	Fairy = true,
 	["Tool Trader"] = true
 }
-t1.value52 = {
+Config.ChildEntities = {
 	["Dino Kid"] = true,
 	["Squid Kid"] = true,
 	["Kraken Kid"] = true,
 	["Koala Kid"] = true
 }
-t1.value53 = {}
+Config.ChestNames = {}
 
-local function v41(p4)
-	if t1.value39 then
-		local Character = t1.value5.Character
+local function UpdateAutoLootStatus(p4)
+	if Config.LootStatusEnabled then
+		local Character = Config.LocalPlayer.Character
 
 		if not Character then
 			return
@@ -574,7 +576,7 @@ local function v41(p4)
 			return
 		end
 
-		local v46 = v24()
+		local v46 = GetAutoLootTag()
 		local DebugLabel2
 
 		if v46 then
@@ -590,7 +592,7 @@ local function v41(p4)
 		v46.DebugLabel.Visible = true
 		v46.DebugLabel.Text = p4
 	else
-		local Character = t1.value5.Character
+		local Character = Config.LocalPlayer.Character
 
 		if not Character then
 			return
@@ -622,18 +624,18 @@ local t2 = {
 }
 
 for i = 1, 6 do
-	t1.value53["Item Chest" .. i] = true
+	Config.ChestNames["Item Chest" .. i] = true
 end
 
 for i = 1, 4 do
-	t1.value53["StoneChest" .. i] = true
+	Config.ChestNames["StoneChest" .. i] = true
 end
 
 for i = 1, 4 do
-	t1.value53["Volcanic Chest" .. i] = true
+	Config.ChestNames["Volcanic Chest" .. i] = true
 end
 
-t1.value54 = {
+Config.ItemCategories = {
 	Fuel = {
 		"Coal",
 		"Fuel Canister",
@@ -798,15 +800,15 @@ t1.value54 = {
 		"Koala Kid"
 	}
 }
-t1.value55 = {}
+Config.SelectedBringItems = {}
 
-for k, v in pairs(t1.value54) do
-	t1.value55[k] = v[1]
+for k, v in pairs(Config.ItemCategories) do
+	Config.SelectedBringItems[k] = v[1]
 end
 
-t1.value56 = nil
+Config.GetRootPart = nil
 
-function t1.value56(p5)
+function Config.GetRootPart(p5)
 	if p5:IsA("Model") then
 		return p5.PrimaryPart or p5:FindFirstChildWhichIsA("BasePart", true)
 	elseif p5:IsA("BasePart") then
@@ -816,12 +818,12 @@ function t1.value56(p5)
 	end
 end
 
-t1.value57 = nil
+Config.FindItems = nil
 
-function t1.value57(p6)
+function Config.FindItems(p6)
 	local t3 = {}
-	local Items = t1.value3:FindFirstChild("Items")
-	local Map = t1.value3:FindFirstChild("Map")
+	local Items = Config.Workspace:FindFirstChild("Items")
+	local Map = Config.Workspace:FindFirstChild("Map")
 	local isModel, v61
 
 	if not Map then
@@ -835,7 +837,7 @@ function t1.value57(p6)
 					end
 
 					if isModel then
-						v61 = t1.value56(child)
+						v61 = Config.GetRootPart(child)
 
 						if v61 then
 							table.insert(t3, {
@@ -851,7 +853,7 @@ function t1.value57(p6)
 		return t3
 	end
 
-	Map = t1.value3.Map:FindFirstChild("Items")
+	Map = Config.Workspace.Map:FindFirstChild("Items")
 
 	for _, v in ipairs({ Items, Map }) do
 		if v then
@@ -863,7 +865,7 @@ function t1.value57(p6)
 				end
 
 				if isModel then
-					v61 = t1.value56(child)
+					v61 = Config.GetRootPart(child)
 
 					if v61 then
 						table.insert(t3, {
@@ -878,19 +880,19 @@ function t1.value57(p6)
 
 	return t3
 end
-function t1.value58(p7)
+function Config.BringItem(p7)
 	if not p7 or p7 == "" then
 		return
 	end
 
-	local Character = t1.value5.Character
+	local Character = Config.LocalPlayer.Character
 
 	if not (Character and Character:FindFirstChild("HumanoidRootPart")) then
 		return
 	end
 
 	local v71 = Character.HumanoidRootPart.Position + Vector3.new(0, 3, 0)
-	local v72 = t1.value57(p7)
+	local v72 = Config.FindItems(p7)
 
 	if #v72 == 0 then
 		return
@@ -921,8 +923,8 @@ function t1.value58(p7)
 		task.wait(0.1)
 	end
 end
-function t1.value59()
-	local Character = t1.value5.Character
+function Config.BringAllItems()
+	local Character = Config.LocalPlayer.Character
 
 	if not (Character and Character:FindFirstChild("HumanoidRootPart")) then
 		return
@@ -932,15 +934,15 @@ function t1.value59()
 	local n1 = 3
 	local n2 = 80
 	local t4 = {}
-	local Items = t1.value3:FindFirstChild("Items")
-	local Map = t1.value3:FindFirstChild("Map")
+	local Items = Config.Workspace:FindFirstChild("Items")
+	local Map = Config.Workspace:FindFirstChild("Map")
 
 	if Map then
-		Map = t1.value3.Map:FindFirstChild("Items")
+		Map = Config.Workspace.Map:FindFirstChild("Items")
 	end
 
 	local t5 = { Items, Map }
-	local v84, v85, v86 = pairs(t1.value54)
+	local v84, v85, v86 = pairs(Config.ItemCategories)
 	local t6 = {}
 
 	while true do
@@ -1003,7 +1005,7 @@ function t1.value59()
 					end
 
 					if v99 then
-						local v100 = t1.value56(child)
+						local v100 = Config.GetRootPart(child)
 
 						if v100 then
 							local v101 = t6[child.Name] or "Other"
@@ -1064,8 +1066,8 @@ function t1.value59()
 		task.wait(0.1)
 	end
 end
-function t1.value60()
-	local ItemBag = t1.value5:FindFirstChild("ItemBag")
+function Config.GetBagCount()
+	local ItemBag = Config.LocalPlayer:FindFirstChild("ItemBag")
 
 	if ItemBag then
 		local GetChildren = ItemBag.GetChildren
@@ -1092,11 +1094,11 @@ function t1.value60()
 		return 0
 	end
 end
-function t1.value61()
-	local Inventory = t1.value5:FindFirstChild("Inventory")
+function Config.GetSackInfo()
+	local Inventory = Config.LocalPlayer:FindFirstChild("Inventory")
 
-	if Inventory and t1.value5:FindFirstChild("ItemBag") then
-		local v124, v125, v126 = pairs(t1.value16)
+	if Inventory and Config.LocalPlayer:FindFirstChild("ItemBag") then
+		local v124, v125, v126 = pairs(Config.SackCapacity)
 		local n4 = 0
 		local v128 = nil
 
@@ -1125,7 +1127,7 @@ function t1.value61()
 		end
 
 		if v128 then
-			local v131 = t1.value60()
+			local v131 = Config.GetBagCount()
 
 			return Inventory:FindFirstChild(v128), v128, v131, n4
 		else
@@ -1135,14 +1137,14 @@ function t1.value61()
 		return nil, nil, 0, 0
 	end
 end
-function t1.value62(p8)
-	for k, v in pairs(t1.value14) do
+function Config.IsLootCategoryEnabled(p8)
+	for k, v in pairs(Config.LootCategories) do
 		if v then
-			local v134 = t1.value54[k]
+			local v134 = Config.ItemCategories[k]
 		end
 
 		if v then
-			for _, v4 in ipairs(t1.value54[k]) do
+			for _, v4 in ipairs(Config.ItemCategories[k]) do
 				if v4 == p8 then
 					return true
 				end
@@ -1152,21 +1154,21 @@ function t1.value62(p8)
 
 	return false
 end
-function t1.value63(p9)
-	if t1.value48[p9] then
+function Config.GetEntityCategory(p9)
+	if Config.HostileEntities[p9] then
 		return "Hostile"
-	elseif t1.value49[p9] then
+	elseif Config.NeutralEntities[p9] then
 		return "Neutral"
-	elseif t1.value50[p9] then
+	elseif Config.PassiveEntities[p9] then
 		return "Passive"
-	elseif t1.value51[p9] then
+	elseif Config.TraderEntities[p9] then
 		return "Traders"
-	elseif t1.value52[p9] then
+	elseif Config.ChildEntities[p9] then
 		return "Children"
-	elseif t1.value53[p9] then
+	elseif Config.ChestNames[p9] then
 		return "Chest"
 	else
-		for k, v in pairs(t1.value54) do
+		for k, v in pairs(Config.ItemCategories) do
 			for _, v4 in ipairs(v) do
 				if v4 == p9 then
 					return k
@@ -1177,7 +1179,7 @@ function t1.value63(p9)
 		return nil
 	end
 end
-function t1.value64(p10)
+function Config.GetObjectPosition(p10)
 	local isModel = p10:IsA("Model")
 	local BasePart
 
@@ -1213,10 +1215,10 @@ function t1.value64(p10)
 	end
 end
 
-local RenderStepped = t1.value4.RenderStepped
+local RenderStepped = Config.RunService.RenderStepped
 
 RenderStepped.Connect(RenderStepped, function()
-	local Character = t1.value5.Character
+	local Character = Config.LocalPlayer.Character
 
 	if not (Character and Character:FindFirstChild("HumanoidRootPart")) then
 		return
@@ -1224,20 +1226,20 @@ RenderStepped.Connect(RenderStepped, function()
 
 	local HumanoidRootPart = Character.HumanoidRootPart
 	local t7 = {}
-	local Characters = t1.value3:FindFirstChild("Characters")
+	local Characters = Config.Workspace:FindFirstChild("Characters")
 
 	if Characters then
 		table.insert(t7, Characters)
 	end
 
-	local Items = t1.value3:FindFirstChild("Items")
+	local Items = Config.Workspace:FindFirstChild("Items")
 
 	if Items then
 		table.insert(t7, Items)
 	end
 
-	if t1.value3:FindFirstChild("Map") then
-		local Map = t1.value3.Map
+	if Config.Workspace:FindFirstChild("Map") then
+		local Map = Config.Workspace.Map
 
 		if Map:FindFirstChild("Characters") then
 			local Characters2 = Map.Characters
@@ -1256,15 +1258,15 @@ RenderStepped.Connect(RenderStepped, function()
 		if v then
 			for _, child in ipairs(v.GetChildren(v)) do
 				if child:IsA("Model") then
-					local v156 = t1.value63(child.Name)
+					local v156 = Config.GetEntityCategory(child.Name)
 
-					if v156 and t1.value46[v156] then
-						local v157 = t1.value64(child)
+					if v156 and Config.ESPFilters[v156] then
+						local v157 = Config.GetObjectPosition(child)
 
 						if v157 then
 							local Magnitude = (HumanoidRootPart.Position - v157).Magnitude
 
-							if t1.value44 < Magnitude then
+							if Config.MaxESPDistance < Magnitude then
 								local GlobalESP_HL = child:FindFirstChild("GlobalESP_HL")
 
 								if GlobalESP_HL then
@@ -1288,12 +1290,12 @@ RenderStepped.Connect(RenderStepped, function()
 									GlobalESP_HL.OutlineTransparency = 0
 								end
 
-								GlobalESP_HL.FillColor = t1.value47[v156]
-								GlobalESP_HL.OutlineColor = t1.value47[v156]
+								GlobalESP_HL.FillColor = Config.ESPColors[v156]
+								GlobalESP_HL.OutlineColor = Config.ESPColors[v156]
 
 								local GlobalESP_Tag = child:FindFirstChild("GlobalESP_Tag")
 
-								if t1.value45 then
+								if Config.ShowESPLabels then
 									if not GlobalESP_Tag then
 										GlobalESP_Tag = Instance.new("BillboardGui")
 										GlobalESP_Tag.Name = "GlobalESP_Tag"
@@ -1319,7 +1321,7 @@ RenderStepped.Connect(RenderStepped, function()
 
 									if Label then
 										Label.Text = string.format("%s\n[%dm]", child.Name, (math.floor(Magnitude)))
-										Label.TextColor3 = t1.value47[v156]
+										Label.TextColor3 = Config.ESPColors[v156]
 									end
 								elseif GlobalESP_Tag then
 									GlobalESP_Tag:Destroy()
@@ -1344,14 +1346,14 @@ RenderStepped.Connect(RenderStepped, function()
 		end
 	end
 
-	if not (t1.value46.SmallTree or t1.value46.BigTree) then
+	if not (Config.ESPFilters.SmallTree or Config.ESPFilters.BigTree) then
 		return
 	end
 
-	local Map = t1.value3:FindFirstChild("Map")
+	local Map = Config.Workspace:FindFirstChild("Map")
 
 	if Map then
-		Map = t1.value3.Map:FindFirstChild("Foliage")
+		Map = Config.Workspace.Map:FindFirstChild("Foliage")
 	end
 
 	if not Map then
@@ -1364,7 +1366,7 @@ RenderStepped.Connect(RenderStepped, function()
 		local SmallTree
 
 		if v170 then
-			SmallTree = t1.value46.SmallTree
+			SmallTree = Config.ESPFilters.SmallTree
 		else
 			SmallTree = v170
 		end
@@ -1372,7 +1374,7 @@ RenderStepped.Connect(RenderStepped, function()
 		if SmallTree then
 			BigTree = SmallTree
 		elseif BigTree then
-			BigTree = t1.value46.BigTree
+			BigTree = Config.ESPFilters.BigTree
 		end
 
 		if BigTree then
@@ -1382,16 +1384,16 @@ RenderStepped.Connect(RenderStepped, function()
 				local Position = Trunk.Position
 				local Magnitude = (HumanoidRootPart.Position - Position).Magnitude
 
-				if Magnitude <= t1.value44 then
+				if Magnitude <= Config.MaxESPDistance then
 					local SmallTree2
 
 					if v170 then
-						SmallTree2 = t1.value47.SmallTree
+						SmallTree2 = Config.ESPColors.SmallTree
 					else
 						SmallTree2 = v170
 					end
 
-					local BigTree2 = SmallTree2 or t1.value47.BigTree
+					local BigTree2 = SmallTree2 or Config.ESPColors.BigTree
 					local v178 = v170 and "Small Tree" or "Big Tree"
 					local GlobalESP_HL = Trunk:FindFirstChild("GlobalESP_HL")
 
@@ -1409,7 +1411,7 @@ RenderStepped.Connect(RenderStepped, function()
 
 					local GlobalESP_Tag = Trunk:FindFirstChild("GlobalESP_Tag")
 
-					if t1.value45 then
+					if Config.ShowESPLabels then
 						if not GlobalESP_Tag then
 							GlobalESP_Tag = Instance.new("BillboardGui")
 							GlobalESP_Tag.Name = "GlobalESP_Tag"
@@ -1458,8 +1460,8 @@ RenderStepped.Connect(RenderStepped, function()
 	end
 end)
 
-function t1.value65()
-	local Character = t1.value5.Character
+function Config.FindNearestTree()
+	local Character = Config.LocalPlayer.Character
 
 	if not Character then
 		return nil
@@ -1471,7 +1473,7 @@ function t1.value65()
 		return nil
 	end
 
-	local Map = t1.value3:FindFirstChild("Map")
+	local Map = Config.Workspace:FindFirstChild("Map")
 	local n5, v189, isModel, trunk, isBasePart, Magnitude
 
 	if Map then
@@ -1558,9 +1560,9 @@ function t1.value65()
 	end
 end
 
-local function v198(p11)
+local function PositionBesideTree(p11)
 	if p11 and p11.Trunk then
-		local Character = t1.value5.Character
+		local Character = Config.LocalPlayer.Character
 
 		if Character then
 			local HumanoidRootPart = Character:FindFirstChild("HumanoidRootPart")
@@ -1588,8 +1590,8 @@ local function v198(p11)
 	end
 end
 
-function t1.value66(p12, p13)
-	if not (t1.value9 and p13) then
+function Config.DamageTree(p12, p13)
+	if not (Config.ToolDamageRemote and p13) then
 		return
 	end
 
@@ -1623,14 +1625,14 @@ function t1.value66(p12, p13)
 	debugId = (not ok or debugId == "") and "1_11361222407" or debugId
 
 	local function v215()
-		t1.value9:InvokeServer(p12, p13, debugId, trunk, false)
+		Config.ToolDamageRemote:InvokeServer(p12, p13, debugId, trunk, false)
 	end
 
 	pcall(v215)
 end
 
-local function v216()
-	local Inventory = t1.value5:FindFirstChild("Inventory")
+local function GetBestAvailableAxe()
+	local Inventory = Config.LocalPlayer:FindFirstChild("Inventory")
 
 	if Inventory then
 		local GetChildren = Inventory.GetChildren
@@ -1638,7 +1640,7 @@ local function v216()
 		local v220 = nil
 
 		for _, v in pairs(GetChildren(Inventory)) do
-			local v223 = t1.value10[v.Name]
+			local v223 = Config.AxePriority[v.Name]
 			local v224
 
 			if v223 then
@@ -1661,18 +1663,18 @@ end
 
 task.spawn(function()
 	while true do
-		if t1.value28 then
+		if Config.AutoChopEnabled then
 			local function v225()
-				local v227 = t1.value65()
+				local v227 = Config.FindNearestTree()
 
 				if not v227 then
-					t1.value31 = nil
+					Config.CurrentTree = nil
 					task.wait(0.5)
 
 					return
 				end
 
-				if not v198(v227) then
+				if not PositionBesideTree(v227) then
 					task.wait(0.3)
 
 					return
@@ -1680,12 +1682,12 @@ task.spawn(function()
 
 				local v228 = nil
 
-				if not t1.value29 then
-					v226 = v228 or v216()
+				if not Config.SelectedAxe then
+					v226 = v228 or GetBestAvailableAxe()
 
 					if v226 then
-						t1.value66(v227.Model, v226)
-						t1.value31 = v227.Model
+						Config.DamageTree(v227.Model, v226)
+						Config.CurrentTree = v227.Model
 					else
 						task.wait(0.3)
 					end
@@ -1693,14 +1695,14 @@ task.spawn(function()
 					return
 				end
 
-				local Inventory = t1.value5:FindFirstChild("Inventory")
+				local Inventory = Config.LocalPlayer:FindFirstChild("Inventory")
 
 				if not Inventory then
-					v226 = v228 or v216()
+					v226 = v228 or GetBestAvailableAxe()
 
 					if v226 then
-						t1.value66(v227.Model, v226)
-						t1.value31 = v227.Model
+						Config.DamageTree(v227.Model, v226)
+						Config.CurrentTree = v227.Model
 					else
 						task.wait(0.3)
 					end
@@ -1708,13 +1710,13 @@ task.spawn(function()
 					return
 				end
 
-				v228 = Inventory:FindFirstChild(t1.value29)
+				v228 = Inventory:FindFirstChild(Config.SelectedAxe)
 
-				local v229 = v228 or v216()
+				local v229 = v228 or GetBestAvailableAxe()
 
 				if v229 then
-					t1.value66(v227.Model, v229)
-					t1.value31 = v227.Model
+					Config.DamageTree(v227.Model, v229)
+					Config.CurrentTree = v227.Model
 				else
 					task.wait(0.3)
 				end
@@ -1722,15 +1724,15 @@ task.spawn(function()
 
 			pcall(v225)
 		else
-			t1.value31 = nil
+			Config.CurrentTree = nil
 		end
 
-		task.wait(1 / t1.value30)
+		task.wait(1 / Config.ChopRate)
 	end
 end)
 
-function t1.value67()
-	local Map = t1.value3:FindFirstChild("Map")
+function Config.WatchTreeRemoval()
+	local Map = Config.Workspace:FindFirstChild("Map")
 
 	if Map then
 		Map = Map:FindFirstChild("Foliage")
@@ -1741,20 +1743,20 @@ function t1.value67()
 	end
 
 	Map.DescendantRemoving:Connect(function(descendant)
-		local _ = descendant == t1.value31
+		local _ = descendant == Config.CurrentTree
 	end)
 end
 
 task.spawn(function()
 	while true do
-		local Map = t1.value3:FindFirstChild("Map")
+		local Map = Config.Workspace:FindFirstChild("Map")
 
 		if Map then
 			Map = Map:FindFirstChild("Foliage")
 		end
 
 		if Map then
-			t1.value67()
+			Config.WatchTreeRemoval()
 
 			return
 		end
@@ -1762,10 +1764,10 @@ task.spawn(function()
 		task.wait(1)
 	end
 end)
-t1.value68 = nil
+Config.GetSwingButton = nil
 
-function t1.value68()
-	local PlayerGui = t1.value5:FindFirstChild("PlayerGui")
+function Config.GetSwingButton()
+	local PlayerGui = Config.LocalPlayer:FindFirstChild("PlayerGui")
 
 	if PlayerGui then
 		local MobileButtons = PlayerGui:FindFirstChild("MobileButtons")
@@ -1785,8 +1787,8 @@ function t1.value68()
 		return nil
 	end
 end
-function t1.value69()
-	local v236 = t1.value68()
+function Config.IsSwingButtonVisible()
+	local v236 = Config.GetSwingButton()
 
 	if v236 then
 		if v236.Visible then
@@ -1806,8 +1808,8 @@ function t1.value69()
 		return false
 	end
 end
-function t1.value70()
-	local v239 = t1.value68()
+function Config.ClickSwingButton()
+	local v239 = Config.GetSwingButton()
 	local Visible
 
 	if v239 then
@@ -1826,18 +1828,18 @@ function t1.value70()
 	local v244 = AbsolutePosition.Y + AbsoluteSize.Y / 2
 
 	local function v245()
-		t1.value7:SendMouseButtonEvent(v243, v244, 0, true, game, 0)
+		Config.VirtualInput:SendMouseButtonEvent(v243, v244, 0, true, game, 0)
 		task.wait(0.05)
-		t1.value7:SendMouseButtonEvent(v243, v244, 0, false, game, 0)
+		Config.VirtualInput:SendMouseButtonEvent(v243, v244, 0, false, game, 0)
 	end
 
 	pcall(v245)
 
 	return true
 end
-function t1.value71(p14)
-	if p14 and t1.value8 then
-		local Character = t1.value5.Character
+function Config.IsFacingTree(p14)
+	if p14 and Config.Camera then
+		local Character = Config.LocalPlayer.Character
 
 		if Character then
 			local Head = Character:FindFirstChild("Head")
@@ -1855,8 +1857,8 @@ function t1.value71(p14)
 	end
 end
 
-local function v248()
-	local Character = t1.value5.Character
+local function FindNearestSmallTree()
+	local Character = Config.LocalPlayer.Character
 
 	if not Character then
 		return
@@ -1868,7 +1870,7 @@ local function v248()
 		return
 	end
 
-	local Map = t1.value3:FindFirstChild("Map")
+	local Map = Config.Workspace:FindFirstChild("Map")
 	local huge, GetChildren, value33, isModel, Trunk, isBasePart, Magnitude
 
 	if not Map then
@@ -1908,7 +1910,7 @@ local function v248()
 				end
 			end
 
-			t1.value33 = value33
+			Config.TargetTree = value33
 		end
 
 		return
@@ -1952,13 +1954,13 @@ local function v248()
 			end
 		end
 
-		t1.value33 = value33
+		Config.TargetTree = value33
 	end
 end
 
-function t1.value72(p15)
+function Config.MoveToTree(p15)
 	if p15 and p15.Trunk then
-		local Character = t1.value5.Character
+		local Character = Config.LocalPlayer.Character
 
 		if Character then
 			local HumanoidRootPart = Character:FindFirstChild("HumanoidRootPart")
@@ -1989,19 +1991,19 @@ end
 
 task.spawn(function()
 	while true do
-		if t1.value32 then
+		if Config.AutoChop then
 			local function v273()
-				v248()
+				FindNearestSmallTree()
 
-				if not (t1.value33 and t1.value33.Model.Parent) then
-					t1.value33 = nil
-					t1.value34 = false
+				if not (Config.TargetTree and Config.TargetTree.Model.Parent) then
+					Config.TargetTree = nil
+					Config.IsMovingToTree = false
 					task.wait(0.3)
 
 					return
 				end
 
-				local Character = t1.value5.Character
+				local Character = Config.LocalPlayer.Character
 
 				if Character then
 					Character = Character:FindFirstChild("HumanoidRootPart")
@@ -2010,28 +2012,28 @@ task.spawn(function()
 				local Trunk
 
 				if Character then
-					Trunk = t1.value33.Trunk
+					Trunk = Config.TargetTree.Trunk
 				else
 					Trunk = Character
 				end
 
-				if Trunk and (Character.Position - t1.value33.Trunk.Position).Magnitude > 10 then
-					t1.value72(t1.value33)
-					t1.value34 = true
+				if Trunk and (Character.Position - Config.TargetTree.Trunk.Position).Magnitude > 10 then
+					Config.MoveToTree(Config.TargetTree)
+					Config.IsMovingToTree = true
 					task.wait(0.2)
 
 					return
 				end
 
-				if not t1.value34 and t1.value72(t1.value33) then
-					t1.value34 = true
+				if not Config.IsMovingToTree and Config.MoveToTree(Config.TargetTree) then
+					Config.IsMovingToTree = true
 				end
 
-				local v276 = t1.value71(t1.value33.Trunk)
+				local v276 = Config.IsFacingTree(Config.TargetTree.Trunk)
 				local v277
 
 				if v276 then
-					v277 = t1.value69()
+					v277 = Config.IsSwingButtonVisible()
 				else
 					v277 = v276
 				end
@@ -2039,8 +2041,8 @@ task.spawn(function()
 				if v277 then
 					local now = tick()
 
-					if now - t1.value35 >= t1.value36 and t1.value70() then
-						t1.value35 = now
+					if now - Config.LastSwingTime >= Config.SwingInterval and Config.ClickSwingButton() then
+						Config.LastSwingTime = now
 
 						return
 					else
@@ -2052,52 +2054,52 @@ task.spawn(function()
 					return
 				end
 
-				t1.value34 = false
+				Config.IsMovingToTree = false
 			end
 
 			pcall(v273)
 		else
-			t1.value33 = nil
-			t1.value34 = false
+			Config.TargetTree = nil
+			Config.IsMovingToTree = false
 		end
 
 		task.wait(0.1)
 	end
 end)
 task.spawn(function()
-	v24()
+	GetAutoLootTag()
 
 	while true do
-		if t1.value11 then
+		if Config.AutoLootEnabled then
 			pcall(function()
-				local Character = t1.value5.Character
+				local Character = Config.LocalPlayer.Character
 
 				if not (Character and Character:FindFirstChild("HumanoidRootPart")) then
-					v41("Status: No Character")
+					UpdateAutoLootStatus("Status: No Character")
 
 					return
 				end
 
 				local HumanoidRootPart = Character.HumanoidRootPart
-				local v281, _, v283, v284 = t1.value61()
+				local v281, _, v283, v284 = Config.GetSackInfo()
 
 				if not v281 then
-					v41("Status: No Sack Found!")
+					UpdateAutoLootStatus("Status: No Sack Found!")
 
 					return
 				end
 
 				if v284 <= v283 then
-					v41(string.format("Sack Full: [%d/%d]", v283, v284))
+					UpdateAutoLootStatus(string.format("Sack Full: [%d/%d]", v283, v284))
 
 					return
 				end
 
-				local Items = t1.value3:FindFirstChild("Items")
-				local Map = t1.value3:FindFirstChild("Map")
+				local Items = Config.Workspace:FindFirstChild("Items")
+				local Map = Config.Workspace:FindFirstChild("Map")
 
 				if Map then
-					Map = t1.value3.Map:FindFirstChild("Items")
+					Map = Config.Workspace.Map:FindFirstChild("Items")
 				end
 
 				local v287, v288, v289 = ipairs({ Items, Map })
@@ -2119,28 +2121,28 @@ task.spawn(function()
 							local isModel = child:IsA("Model")
 
 							if isModel then
-								isModel = t1.value62(child.Name)
+								isModel = Config.IsLootCategoryEnabled(child.Name)
 							end
 
 							if isModel then
-								local v296 = t1.value56(child)
+								local v296 = Config.GetRootPart(child)
 
 								if v296 then
 									local Magnitude = (HumanoidRootPart.Position - v296.Position).Magnitude
 
-									if Magnitude <= t1.value12 then
+									if Magnitude <= Config.LootRange then
 										v290 = true
-										v41(string.format("Looting: %s (%.1fm)\nBag: %d/%d", child.Name, Magnitude, v283, v284))
+										UpdateAutoLootStatus(string.format("Looting: %s (%.1fm)\nBag: %d/%d", child.Name, Magnitude, v283, v284))
 
 										local v298, v299
 
-										v298, v299, v283, v284 = t1.value61()
+										v298, v299, v283, v284 = Config.GetSackInfo()
 
 										if v284 <= v283 then
 											return
 										end
 
-										local RemoteEvents = t1.value6:FindFirstChild("RemoteEvents")
+										local RemoteEvents = Config.ReplicatedStorage:FindFirstChild("RemoteEvents")
 
 										if RemoteEvents then
 											local RequestStartDraggingItem = RemoteEvents:FindFirstChild("RequestStartDraggingItem")
@@ -2161,7 +2163,7 @@ task.spawn(function()
 												task.wait(0.05)
 												StopDraggingItem:FireServer(child)
 												task.wait(0.05)
-												v283 = t1.value60()
+												v283 = Config.GetBagCount()
 
 												if v284 <= v283 then
 													return
@@ -2169,7 +2171,7 @@ task.spawn(function()
 											end
 										end
 
-										task.wait(t1.value13)
+										task.wait(Config.LootDelay)
 									end
 								end
 							end
@@ -2181,25 +2183,25 @@ task.spawn(function()
 					return
 				end
 
-				v41(string.format("Scanning... [%d/%d]", v283, v284))
+				UpdateAutoLootStatus(string.format("Scanning... [%d/%d]", v283, v284))
 			end)
 		else
-			v41("Status: Disabled")
+			UpdateAutoLootStatus("Status: Disabled")
 		end
 
-		task.wait(t1.value13)
+		task.wait(Config.LootDelay)
 	end
 end)
-v3:CreateSection("Auto Cut Trees")
-v3.CreateToggle(v3, {
+AutoFarmTab:CreateSection("Auto Cut Trees")
+AutoFarmTab.CreateToggle(AutoFarmTab, {
 	Name = "Auto Cut (Mobile Button)",
 	CurrentValue = false,
 	Flag = "ToggleAutoCut",
 	Callback = function(p16)
-		t1.value32 = p16
+		Config.AutoChop = p16
 	end
 })
-v3.CreateSlider(v3, {
+AutoFarmTab.CreateSlider(AutoFarmTab, {
 	Name = "Swing Cooldown",
 	Range = { 0.1, 1 },
 	Increment = 0.05,
@@ -2207,33 +2209,33 @@ v3.CreateSlider(v3, {
 	CurrentValue = 0.4,
 	Flag = "SliderSwingCooldown",
 	Callback = function(p17)
-		t1.value36 = p17
+		Config.SwingInterval = p17
 	end
 })
-v3:CreateSection("Auto Loot Settings")
-v3.CreateToggle(v3, {
+AutoFarmTab:CreateSection("Auto Loot Settings")
+AutoFarmTab.CreateToggle(AutoFarmTab, {
 	Name = "Enable Auto Loot (Nearby)",
 	CurrentValue = false,
 	Flag = "ToggleAutoLoot",
 	Callback = function(p18)
-		t1.value11 = p18
+		Config.AutoLootEnabled = p18
 	end
 })
-v3.CreateToggle(v3, {
+AutoFarmTab.CreateToggle(AutoFarmTab, {
 	Name = "Show Auto Loot Debug Text",
 	CurrentValue = false,
 	Flag = "ToggleAutoLootDebug",
 	Callback = function(p19)
-		t1.value39 = p19
+		Config.LootStatusEnabled = p19
 
 		if p19 then
 			return
 		end
 
-		v41("")
+		UpdateAutoLootStatus("")
 	end
 })
-v3.CreateSlider(v3, {
+AutoFarmTab.CreateSlider(AutoFarmTab, {
 	Name = "Auto Loot Distance",
 	Range = { 10, 1000 },
 	Increment = 10,
@@ -2241,12 +2243,12 @@ v3.CreateSlider(v3, {
 	CurrentValue = 50,
 	Flag = "SliderAutoLootDist",
 	Callback = function(p20)
-		t1.value12 = p20
+		Config.LootRange = p20
 	end
 })
-v3:CreateSection("Auto Loot Categories")
+AutoFarmTab:CreateSection("Auto Loot Categories")
 
-for k, _ in pairs(t1.value54) do
+for k, _ in pairs(Config.ItemCategories) do
 	local v307 = k ~= "Neutral"
 
 	if v307 then
@@ -2262,12 +2264,12 @@ for k, _ in pairs(t1.value54) do
 	end
 
 	if v307 then
-		v3:CreateToggle({
+		AutoFarmTab:CreateToggle({
 			Name = "Loot: " .. k,
-			CurrentValue = t1.value14[k] or false,
+			CurrentValue = Config.LootCategories[k] or false,
 			Flag = "LootCat_" .. k,
 			Callback = function(p21)
-				t1.value14[k] = p21
+				Config.LootCategories[k] = p21
 			end
 		})
 	end
@@ -2279,7 +2281,7 @@ Troll:CreateToggle({
 	CurrentValue = false,
 	Flag = "ToggleCutTrees",
 	Callback = function(p22)
-		t1.value28 = p22
+		Config.AutoChopEnabled = p22
 	end
 })
 Troll:CreateDropdown({
@@ -2288,7 +2290,7 @@ Troll:CreateDropdown({
 	CurrentOption = t2[1],
 	Flag = "DropdownAxeSelect",
 	Callback = function(p23)
-		t1.value29 = p23[1]
+		Config.SelectedAxe = p23[1]
 	end
 })
 Troll.CreateSlider(Troll, {
@@ -2299,36 +2301,36 @@ Troll.CreateSlider(Troll, {
 	CurrentValue = 5,
 	Flag = "SliderCutSpeed",
 	Callback = function(p24)
-		t1.value30 = p24
+		Config.ChopRate = p24
 	end
 })
 Player:CreateSection("Player ESP")
-Player.CreateToggle(Player, {
+PlayerTab.CreateToggle(Player, {
 	Name = "Enable Player ESP",
 	CurrentValue = false,
 	Flag = "TogglePlayerESP",
 	Callback = function(p25)
-		t1.value17 = p25
+		Config.PlayerESPEnabled = p25
 
 		if p25 then
-			for _, player in pairs(t1.value2:GetPlayers()) do
-				if player ~= t1.value5 then
-					t1.value41(player)
+			for _, player in pairs(Config.Players:GetPlayers()) do
+				if player ~= Config.LocalPlayer then
+					Config.CreatePlayerESP(player)
 				end
 			end
 		else
-			for k, _ in pairs(t1.value40) do
-				t1.value42(k)
+			for k, _ in pairs(Config.PlayerHighlights) do
+				Config.RemovePlayerESP(k)
 			end
 		end
 	end
 })
-Player.CreateColorPicker(Player, {
+PlayerTab.CreateColorPicker(Player, {
 	Name = "Player ESP Color",
-	Color = t1.value18,
+	Color = Config.PlayerESPColor,
 	Flag = "ColorPlayerESP",
 	Callback = function(p26)
-		for _, v in pairs(t1.value40) do
+		for _, v in pairs(Config.PlayerHighlights) do
 			if v.Highlight then
 				v.Highlight.FillColor = p26
 				v.Highlight.OutlineColor = p26
@@ -2341,16 +2343,16 @@ Player.CreateColorPicker(Player, {
 	end
 })
 Player:CreateSection("Movement")
-Player.CreateToggle(Player, {
+PlayerTab.CreateToggle(Player, {
 	Name = "Enable Walk Speed",
 	CurrentValue = false,
 	Flag = "ToggleWalkSpeed",
 	Callback = function(p27)
-		t1.value19 = p27
-		t1.value37()
+		Config.WalkSpeedEnabled = p27
+		Config.UpdateWalkSpeed()
 	end
 })
-Player.CreateSlider(Player, {
+PlayerTab.CreateSlider(Player, {
 	Name = "Walk Speed Value",
 	Range = { 16, 100 },
 	Increment = 1,
@@ -2358,25 +2360,25 @@ Player.CreateSlider(Player, {
 	CurrentValue = 16,
 	Flag = "SliderWalkSpeed",
 	Callback = function(p28)
-		t1.value20 = p28
+		Config.CustomWalkSpeed = p28
 
-		if not t1.value19 then
+		if not Config.WalkSpeedEnabled then
 			return
 		end
 
-		t1.value37()
+		Config.UpdateWalkSpeed()
 	end
 })
-Player.CreateToggle(Player, {
+PlayerTab.CreateToggle(Player, {
 	Name = "Enable Jump Power",
 	CurrentValue = false,
 	Flag = "ToggleJumpPower",
 	Callback = function(p29)
-		t1.value21 = p29
-		t1.value38()
+		Config.JumpPowerEnabled = p29
+		Config.UpdateJumpPower()
 	end
 })
-Player.CreateSlider(Player, {
+PlayerTab.CreateSlider(Player, {
 	Name = "Jump Power Value",
 	Range = { 50, 300 },
 	Increment = 5,
@@ -2384,25 +2386,25 @@ Player.CreateSlider(Player, {
 	CurrentValue = 50,
 	Flag = "SliderJumpPower",
 	Callback = function(p30)
-		t1.value22 = p30
+		Config.CustomJumpPower = p30
 
-		if not t1.value21 then
+		if not Config.JumpPowerEnabled then
 			return
 		end
 
-		t1.value38()
+		Config.UpdateJumpPower()
 	end
 })
 Player:CreateSection("Fly Settings (Mobile)")
-Player.CreateToggle(Player, {
+PlayerTab.CreateToggle(Player, {
 	Name = "Enable Fly",
 	CurrentValue = false,
 	Flag = "ToggleFly",
 	Callback = function(p31)
-		t1.value27(p31)
+		Config.SetFlight(p31)
 	end
 })
-Player.CreateSlider(Player, {
+PlayerTab.CreateSlider(Player, {
 	Name = "Fly Speed",
 	Range = { 10, 150 },
 	Increment = 5,
@@ -2410,32 +2412,32 @@ Player.CreateSlider(Player, {
 	CurrentValue = 50,
 	Flag = "SliderFlySpeed",
 	Callback = function(p32)
-		t1.value24 = p32
+		Config.FlightSpeed = p32
 	end
 })
 
-local function v314(p33, p34)
-	t1.value1:CreateSection(p33)
+local function CreateBringSection(p33, p34)
+	Config.BringTab:CreateSection(p33)
 
-	local value1 = t1.value1
+	local value1 = Config.BringTab
 	local v316 = "Select " .. p33
 
 	value1.CreateDropdown(value1, {
 		Name = v316,
-		Options = t1.value54[p34],
-		CurrentOption = t1.value54[p34][1],
+		Options = Config.ItemCategories[p34],
+		CurrentOption = Config.ItemCategories[p34][1],
 		Flag = "Dropdown_" .. p34,
 		Callback = function(p35)
-			t1.value55[p34] = p35[1]
+			Config.SelectedBringItems[p34] = p35[1]
 		end
 	})
 
-	local value12 = t1.value1
+	local value12 = Config.BringTab
 
 	local function v318()
-		local v319 = t1.value55[p34] or t1.value54[p34][1]
+		local v319 = Config.SelectedBringItems[p34] or Config.ItemCategories[p34][1]
 
-		t1.value58(v319)
+		Config.BringItem(v319)
 	end
 
 	value12.CreateButton(value12, {
@@ -2444,194 +2446,194 @@ local function v314(p33, p34)
 	})
 end
 
-v314("Fuel (Coal, Oil, Gasoline)", "Fuel")
-v314("Scrap & Parts", "Scrap")
-v314("Weapons", "Weapons")
-v314("Ammo & Bullets", "Ammo")
-v314("Tools & Sacks", "Tools")
-v314("Armor", "Armor")
-v314("Warm Clothing", "Warm")
-v314("Food & Plants", "Food")
-v314("Materials & Loot", "Materials")
-v314("Keys & Currency", "Keys")
-v314("Neutral Entities", "Neutral")
-v314("Passive Entities", "Passive")
-v314("NPC Traders", "Traders")
-v314("Missing Children", "Children")
-t1.value1:CreateSection("Global Bring")
+CreateBringSection("Fuel (Coal, Oil, Gasoline)", "Fuel")
+CreateBringSection("Scrap & Parts", "Scrap")
+CreateBringSection("Weapons", "Weapons")
+CreateBringSection("Ammo & Bullets", "Ammo")
+CreateBringSection("Tools & Sacks", "Tools")
+CreateBringSection("Armor", "Armor")
+CreateBringSection("Warm Clothing", "Warm")
+CreateBringSection("Food & Plants", "Food")
+CreateBringSection("Materials & Loot", "Materials")
+CreateBringSection("Keys & Currency", "Keys")
+CreateBringSection("Neutral Entities", "Neutral")
+CreateBringSection("Passive Entities", "Passive")
+CreateBringSection("NPC Traders", "Traders")
+CreateBringSection("Missing Children", "Children")
+Config.BringTab:CreateSection("Global Bring")
 
-local value1 = t1.value1
+local value1 = Config.BringTab
 
 value1.CreateButton(value1, {
 	Name = "Bring All Items (With Priority)",
 	Callback = function()
-		t1.value59()
+		Config.BringAllItems()
 	end
 })
 Hostile:CreateSection("Hostile Entities")
-Hostile.CreateToggle(Hostile, {
+HostileTab.CreateToggle(Hostile, {
 	Name = "ESP Hostile",
 	CurrentValue = false,
 	Flag = "ToggleHostile",
 	Callback = function(p36)
-		t1.value46.Hostile = p36
+		Config.ESPFilters.Hostile = p36
 	end
 })
 
 local t8 = {
 	Name = "Hostile Color",
-	Color = t1.value47.Hostile,
+	Color = Config.ESPColors.Hostile,
 	Flag = "ColorHostile",
 	Callback = function(p37)
-		t1.value47.Hostile = p37
+		Config.ESPColors.Hostile = p37
 	end
 }
 
-Hostile.CreateColorPicker(Hostile, t8)
-v6:CreateSection("Neutral & Passive Entities")
-v6.CreateToggle(v6, {
+HostileTab.CreateColorPicker(Hostile, t8)
+EntityTab:CreateSection("Neutral & Passive Entities")
+EntityTab.CreateToggle(EntityTab, {
 	Name = "ESP Neutral",
 	CurrentValue = false,
 	Flag = "ToggleNeutral",
 	Callback = function(p38)
-		t1.value46.Neutral = p38
+		Config.ESPFilters.Neutral = p38
 	end
 })
-v6.CreateToggle(v6, {
+EntityTab.CreateToggle(EntityTab, {
 	Name = "ESP Passive",
 	CurrentValue = false,
 	Flag = "TogglePassive",
 	Callback = function(p39)
-		t1.value46.Passive = p39
+		Config.ESPFilters.Passive = p39
 	end
 })
-v6:CreateToggle({
+EntityTab:CreateToggle({
 	Name = "ESP NPC Traders & Children",
 	CurrentValue = false,
 	Flag = "ToggleTraders",
 	Callback = function(p40)
-		t1.value46.Traders = p40
-		t1.value46.Children = p40
+		Config.ESPFilters.Traders = p40
+		Config.ESPFilters.Children = p40
 	end
 })
-v6.CreateColorPicker(v6, {
+EntityTab.CreateColorPicker(EntityTab, {
 	Name = "Neutral Color",
-	Color = t1.value47.Neutral,
+	Color = Config.ESPColors.Neutral,
 	Flag = "ColorNeutral",
 	Callback = function(p41)
-		t1.value47.Neutral = p41
+		Config.ESPColors.Neutral = p41
 	end
 })
 
 local t9 = {
 	Name = "Passive Color",
-	Color = t1.value47.Passive,
+	Color = Config.ESPColors.Passive,
 	Flag = "ColorPassive",
 	Callback = function(p42)
-		t1.value47.Passive = p42
+		Config.ESPColors.Passive = p42
 	end
 }
 
-v6.CreateColorPicker(v6, t9)
-v7:CreateSection("Equipment & Loot")
-v7:CreateToggle({
+EntityTab.CreateColorPicker(EntityTab, t9)
+ItemsTab:CreateSection("Equipment & Loot")
+ItemsTab:CreateToggle({
 	Name = "ESP Tools & Sacks",
 	CurrentValue = false,
 	Flag = "ToggleTools",
 	Callback = function(p43)
-		t1.value46.Tools = p43
+		Config.ESPFilters.Tools = p43
 	end
 })
-v7.CreateToggle(v7, {
+ItemsTab.CreateToggle(ItemsTab, {
 	Name = "ESP Weapons & Ranged",
 	CurrentValue = false,
 	Flag = "ToggleWeapons",
 	Callback = function(p44)
-		t1.value46.Weapons = p44
+		Config.ESPFilters.Weapons = p44
 	end
 })
-v7.CreateToggle(v7, {
+ItemsTab.CreateToggle(ItemsTab, {
 	Name = "ESP Armor",
 	CurrentValue = false,
 	Flag = "ToggleArmor",
 	Callback = function(p45)
-		t1.value46.Armor = p45
+		Config.ESPFilters.Armor = p45
 	end
 })
-v7.CreateToggle(v7, {
+ItemsTab.CreateToggle(ItemsTab, {
 	Name = "ESP Warm Clothing",
 	CurrentValue = false,
 	Flag = "ToggleWarm",
 	Callback = function(p46)
-		t1.value46.Warm = p46
+		Config.ESPFilters.Warm = p46
 	end
 })
-v7:CreateSection("Resources")
-v7.CreateToggle(v7, {
+ItemsTab:CreateSection("Resources")
+ItemsTab.CreateToggle(ItemsTab, {
 	Name = "ESP Fuel (Coal, Oil, Gasoline)",
 	CurrentValue = false,
 	Flag = "ToggleFuel",
 	Callback = function(p47)
-		t1.value46.Fuel = p47
+		Config.ESPFilters.Fuel = p47
 	end
 })
-v7.CreateToggle(v7, {
+ItemsTab.CreateToggle(ItemsTab, {
 	Name = "ESP Scrap & Parts",
 	CurrentValue = false,
 	Flag = "ToggleScrap",
 	Callback = function(p48)
-		t1.value46.Scrap = p48
+		Config.ESPFilters.Scrap = p48
 	end
 })
-v7:CreateToggle({
+ItemsTab:CreateToggle({
 	Name = "ESP Ammo & Bullets",
 	CurrentValue = false,
 	Flag = "ToggleAmmo",
 	Callback = function(p49)
-		t1.value46.Ammo = p49
+		Config.ESPFilters.Ammo = p49
 	end
 })
-v7:CreateSection("Food & Materials")
-v7.CreateToggle(v7, {
+ItemsTab:CreateSection("Food & Materials")
+ItemsTab.CreateToggle(ItemsTab, {
 	Name = "ESP Food & Plants",
 	CurrentValue = false,
 	Flag = "ToggleFood",
 	Callback = function(p50)
-		t1.value46.Food = p50
+		Config.ESPFilters.Food = p50
 	end
 })
-v7.CreateToggle(v7, {
+ItemsTab.CreateToggle(ItemsTab, {
 	Name = "ESP Materials & Loot",
 	CurrentValue = false,
 	Flag = "ToggleMaterials",
 	Callback = function(p51)
-		t1.value46.Materials = p51
+		Config.ESPFilters.Materials = p51
 	end
 })
-v7:CreateToggle({
+ItemsTab:CreateToggle({
 	Name = "ESP Keys & Currency",
 	CurrentValue = false,
 	Flag = "ToggleKeys",
 	Callback = function(p52)
-		t1.value46.Keys = p52
+		Config.ESPFilters.Keys = p52
 	end
 })
-v7:CreateSection("Trees")
-v7.CreateToggle(v7, {
+ItemsTab:CreateSection("Trees")
+ItemsTab.CreateToggle(ItemsTab, {
 	Name = "ESP Small Trees",
 	CurrentValue = false,
 	Flag = "ToggleSmallTree",
 	Callback = function(p53)
-		t1.value46.SmallTree = p53
+		Config.ESPFilters.SmallTree = p53
 
 		if p53 then
 			return
 		end
 
-		local Map = t1.value3:FindFirstChild("Map")
+		local Map = Config.Workspace:FindFirstChild("Map")
 
 		if Map then
-			Map = t1.value3.Map:FindFirstChild("Foliage")
+			Map = Config.Workspace.Map:FindFirstChild("Foliage")
 		end
 
 		if not Map then
@@ -2661,21 +2663,21 @@ v7.CreateToggle(v7, {
 		end
 	end
 })
-v7.CreateToggle(v7, {
+ItemsTab.CreateToggle(ItemsTab, {
 	Name = "ESP Big Trees",
 	CurrentValue = false,
 	Flag = "ToggleBigTree",
 	Callback = function(p54)
-		t1.value46.BigTree = p54
+		Config.ESPFilters.BigTree = p54
 
 		if p54 then
 			return
 		end
 
-		local Map = t1.value3:FindFirstChild("Map")
+		local Map = Config.Workspace:FindFirstChild("Map")
 
 		if Map then
-			Map = t1.value3.Map:FindFirstChild("Foliage")
+			Map = Config.Workspace.Map:FindFirstChild("Foliage")
 		end
 
 		if not Map then
@@ -2703,23 +2705,23 @@ v7.CreateToggle(v7, {
 		end
 	end
 })
-v7:CreateSection("Chests")
-v7.CreateToggle(v7, {
+ItemsTab:CreateSection("Chests")
+ItemsTab.CreateToggle(ItemsTab, {
 	Name = "ESP Chests",
 	CurrentValue = false,
 	Flag = "ToggleChest",
 	Callback = function(p55)
-		t1.value46.Chest = p55
+		Config.ESPFilters.Chest = p55
 
 		if p55 then
 			return
 		end
 
-		local Items = t1.value3:FindFirstChild("Items")
-		local Map = t1.value3:FindFirstChild("Map")
+		local Items = Config.Workspace:FindFirstChild("Items")
+		local Map = Config.Workspace:FindFirstChild("Map")
 
 		if Map then
-			Map = t1.value3.Map:FindFirstChild("Items")
+			Map = Config.Workspace.Map:FindFirstChild("Items")
 		end
 
 		for _, v in ipairs({ Items, Map }) do
@@ -2728,7 +2730,7 @@ v7.CreateToggle(v7, {
 					local isModel = child:IsA("Model")
 
 					if isModel then
-						isModel = t1.value53[child.Name]
+						isModel = Config.ChestNames[child.Name]
 					end
 
 					if isModel then
@@ -2752,16 +2754,16 @@ v7.CreateToggle(v7, {
 
 local t10 = {
 	Name = "Chests Color",
-	Color = t1.value47.Chest,
+	Color = Config.ESPColors.Chest,
 	Flag = "ColorChest",
 	Callback = function(p56)
-		t1.value47.Chest = p56
+		Config.ESPColors.Chest = p56
 	end
 }
 
-v7.CreateColorPicker(v7, t10)
-v8:CreateSection("General Settings")
-v8:CreateSlider({
+ItemsTab.CreateColorPicker(ItemsTab, t10)
+ESPSettingsTab:CreateSection("General Settings")
+ESPSettingsTab:CreateSlider({
 	Name = "Max Distance",
 	Range = { 50, 2000 },
 	Increment = 50,
@@ -2769,14 +2771,14 @@ v8:CreateSlider({
 	CurrentValue = 500,
 	Flag = "SliderMaxDistance",
 	Callback = function(p57)
-		t1.value44 = p57
+		Config.MaxESPDistance = p57
 	end
 })
-v8.CreateToggle(v8, {
+ESPSettingsTab.CreateToggle(ESPSettingsTab, {
 	Name = "Show Item/Entity Name & Distance",
 	CurrentValue = true,
 	Flag = "ToggleShowText",
 	Callback = function(p58)
-		t1.value45 = p58
+		Config.ShowESPLabels = p58
 	end
 })
