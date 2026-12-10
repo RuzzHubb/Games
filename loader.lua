@@ -1,19 +1,33 @@
 -- RuzHub | Game Loader
 
 local GAME_SCRIPTS = {
+    -- 99 Nights
     [7326934954] = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/99Nights.lua",
 
+    -- Pass or Die
     [119564951960102] = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/PassOrDie.lua"
 }
 
-local UNIVERSAL_URL = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/universal.lua"
+-- Flee the Facility
+local FTF_PLACES = {
+    [893973440] = true,
+    [74436060734791] = true,
+    [100448435050950] = true,
+
+    FTF = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/FTF.lua"
+}
+
+local URLS = {
+    UNIVERSAL = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/universal.lua"
+}
 
 local gameId = game.GameId
 local placeId = game.PlaceId
 
-local selectedURL = GAME_SCRIPTS[gameId]
+local selectedURL = FTF_PLACES[placeId] and FTF_PLACES.FTF
+    or GAME_SCRIPTS[gameId]
     or GAME_SCRIPTS[placeId]
-    or UNIVERSAL_URL
+    or URLS.UNIVERSAL
 
 print("[RuzHub] GameId:", gameId)
 print("[RuzHub] PlaceId:", placeId)
