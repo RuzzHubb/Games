@@ -1,7 +1,8 @@
 loadstring(game:HttpGet("https://scriptblox.com/raw/Universal-Script-YARHM-12403"))()
+
 --[[
-use yarhm as universal, we will finish our universal script in 2 days.
+Use YARHM as the universal script for now.
+We will finish our own universal script in 2 days.
 
-right after, we will post the rest of the scripts.
-
+After that, we will release the remaining scripts.
 ]]
