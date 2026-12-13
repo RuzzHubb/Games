@@ -1,0 +1,1019 @@
+--[[
+    RuzHub | Huss Valley
+    UI: ReefUI
+    Developer: RuzHub
+
+    Kaitun:
+    5 Minutes Train + Rebirth
+    2 Minutes Normal Train
+    Auto Farm Items
+
+    Updated Auto PickUp:
+    Dynamic Treasure Detection
+]]
+
+--==================================================
+-- SERVICES
+--==================================================
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LocalPlayer = Players.LocalPlayer
+local genv = getgenv()
+
+--==================================================
+-- PREVENT DUPLICATE EXECUTION
+--==================================================
+
+if genv.RuzHubClose then
+    pcall(genv.RuzHubClose)
+end
+
+--==================================================
+-- LOAD UI
+--==================================================
+
+local Library = loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/RuzzHubb/Ui/refs/heads/main/Library.lua"
+))()
+
+--==================================================
+-- CONFIGURATION
+--==================================================
+
+local CONFIG = {
+    Title = "RuzHub",
+    Subtitle = "by: Zoombie",
+    Credit = "Made by RuzHub",
+    ToggleKey = Enum.KeyCode.RightShift,
+    Loading = false,
+
+    -- Use a Roblox image ID or a direct PNG/JPG URL.
+    Icon = "https://i.postimg.cc/L5pc48gW/ruzhub.png"
+}
+
+local TRAIN_TIME = 300
+local NORMAL_TRAIN_TIME = 120
+
+local REBIRTH_INTERVAL = 1
+local FARM_DELAY = 0.3
+local SELL_DELAY = 3
+
+local TRAIN_POSITION = Vector3.new(
+    -43.9279,
+    1.3032,
+    -20.4278
+)
+
+--==================================================
+-- STATE
+--==================================================
+
+local Running = true
+local Session = 0
+local AutoFarmSession = 0
+local LastSell = 0
+
+local Features = {
+    AutoWater = false,
+    AutoSell = false,
+    AutoPickup = false,
+    AutoStrawTouch = false,
+    AutoFarm = false,
+    Kaitun = false
+}
+
+local SelectedPickup = 29
+
+local WaterToggle
+local SellToggle
+local PickupToggle
+local StrawToggle
+local AutoFarmToggle
+local KaitunToggle
+
+--==================================================
+-- UI
+--==================================================
+
+local Window = Library:CreateWindow({
+    Title = CONFIG.Title,
+    Subtitle = CONFIG.Subtitle,
+    Credit = CONFIG.Credit,
+    ToggleKey = CONFIG.ToggleKey,
+    Loading = CONFIG.Loading,
+    Icon = (function(value)
+        value = tostring(value or "")
+        if value:match("^%d+$") then
+            return "rbxassetid://" .. value
+        end
+        if value:match("^rbxassetid://%d+$") then
+            return value
+        end
+        local id = value:match("[?&]id=(%d+)")
+        if id and (value:find("roblox.com") or value:find("rbx.com")) then
+            return "rbxassetid://" .. id
+        end
+        if value:match("^https?://") then
+            local getAsset = getcustomasset or getsynasset
+            if type(getAsset) == "function" and type(writefile) == "function" then
+                local ok, data = pcall(function() return game:HttpGet(value) end)
+                if ok and type(data) == "string" and #data > 0 then
+                    local fileName = "RuzHub_WindowIcon.png"
+                    local saved = pcall(function() writefile(fileName, data) end)
+                    if saved then
+                        local assetOk, asset = pcall(function() return getAsset(fileName) end)
+                        if assetOk then return asset end
+                    end
+                end
+            end
+            warn("[RuzHub] Could not load Icon URL. Use a direct PNG/JPG URL and an executor that supports getcustomasset/writefile.")
+        end
+        return value
+    end)(CONFIG.Icon),
+
+    OnClose = function()
+        Running = false
+        Session += 1
+        AutoFarmSession += 1
+
+        for name in pairs(Features) do
+            Features[name] = false
+        end
+
+        genv.RuzHubClose = nil
+    end
+})
+
+genv.RuzHubClose = function()
+    Running = false
+    Session += 1
+    AutoFarmSession += 1
+
+    for name in pairs(Features) do
+        Features[name] = false
+    end
+
+    Window:Destroy()
+end
+
+--==================================================
+-- NOTIFICATIONS
+--==================================================
+
+local function Notify(message)
+    Window:Notify({
+        Title = "RuzHub",
+        Text = message,
+        Duration = 3
+    })
+end
+
+local function UpdateStatus(message)
+    print("[RuzHub] " .. message)
+end
+
+--==================================================
+-- REMOTES
+-- Loaded after the UI so the window never waits on the game.
+-- A missing remote only disables its feature instead of blocking the script.
+--==================================================
+
+local function WaitChild(parent, name, timeout)
+    if not parent then
+        return nil
+    end
+
+    return parent:WaitForChild(name, timeout or 8)
+end
+
+local Remotes = WaitChild(ReplicatedStorage, "Remotes", 15)
+
+local WaterFolder = WaitChild(Remotes, "Water")
+local WaterTap = WaitChild(WaterFolder, "Tap")
+
+local RebirthFolder = WaitChild(Remotes, "Rebirth")
+local RebirthPurchase = WaitChild(RebirthFolder, "Purchase")
+
+local BackpackFolder = WaitChild(Remotes, "Backpack")
+local SellAll = WaitChild(BackpackFolder, "SellAll")
+
+local Ocean = WaitChild(Remotes, "Ocean")
+local PickUp = WaitChild(Ocean, "PickUp")
+local StrawTouch = WaitChild(Ocean, "StrawTouch")
+
+if not (WaterTap and RebirthPurchase and SellAll and PickUp and StrawTouch) then
+    warn("[RuzHub] Some remotes were not found. Features that depend on them will not work.")
+    Notify("Some remotes were not found")
+end
+
+--==================================================
+-- REMOTE HANDLER
+--==================================================
+
+local function FireRemote(remote, ...)
+    if not remote then
+        return false
+    end
+
+    local args = table.pack(...)
+
+    local success, err = pcall(function()
+        remote:FireServer(table.unpack(args, 1, args.n))
+    end)
+
+    if not success then
+        warn("[RuzHub] Remote Error:", err)
+    end
+
+    return success
+end
+
+--==================================================
+-- CHARACTER
+--==================================================
+
+local function GetCharacter()
+    local character = LocalPlayer.Character
+
+    if not character then
+        return nil, nil
+    end
+
+    local root = character:FindFirstChild("HumanoidRootPart")
+
+    return character, root
+end
+
+--==================================================
+-- WALK
+--==================================================
+
+local function AutoWalk()
+    local Players = game:GetService("Players")
+    local Player = Players.LocalPlayer
+
+    local ReturnRemote = game:GetService("ReplicatedStorage")
+        :WaitForChild("Remotes")
+        :WaitForChild("Ocean")
+        :WaitForChild("Return")
+
+    ReturnRemote:FireServer()
+    task.wait(2)
+
+    local Character = Player.Character or Player.CharacterAdded:Wait()
+    local Humanoid = Character:WaitForChild("Humanoid")
+    local Root = Character:WaitForChild("HumanoidRootPart")
+
+    local Target = Vector3.new(1, -226, -1600)
+    local Tolerance = 0.5
+
+    while getgenv().AutoWalk and Humanoid.Health > 0 do
+        local Distance = (Root.Position - Target).Magnitude
+
+        if Distance <= Tolerance then
+            Notify("Destination reached!")
+            return
+        end
+
+        Humanoid:MoveTo(Target)
+
+        local StartTime = os.clock()
+        local LastPosition = Root.Position
+
+        repeat
+            task.wait(0.2)
+
+            if not getgenv().AutoWalk or Humanoid.Health <= 0 then
+                return
+            end
+
+            Distance = (Root.Position - Target).Magnitude
+
+            if Distance <= Tolerance then
+                Notify("Destination reached!")
+                return
+            end
+
+            if (Root.Position - LastPosition).Magnitude >= 1 then
+                LastPosition = Root.Position
+                StartTime = os.clock()
+            end
+
+        until os.clock() - StartTime >= 2
+    end
+end
+
+--==================================================
+-- TRAIN
+--==================================================
+
+local function IsTraining()
+    local character = LocalPlayer.Character
+
+    if not character then
+        return false
+    end
+
+    return character:GetAttribute("PoolDrinking") == "HotTub"
+end
+
+local function TeleportTrain()
+    local character, root = GetCharacter()
+
+    if not root then
+        return false
+    end
+
+    local pools = workspace:FindFirstChild("TrainingPools")
+    local hotTub = pools and pools:FindFirstChild("HotTubModel")
+    local water = hotTub and hotTub:FindFirstChild("Water")
+
+    local position = water and water.Position or TRAIN_POSITION
+
+    root.CFrame = CFrame.new(position + Vector3.new(0, 2, 0))
+
+    return true
+end
+
+--==================================================
+-- BACKPACK
+--==================================================
+
+local function GetBackpackInfo()
+    local success, current, maximum = pcall(function()
+        local amount = LocalPlayer.PlayerGui
+            .MainGui.Stats.Backpack.Double.Amount
+
+        local stored, capacity = amount.Text:match(
+            "(%d+)%s*/%s*(%d+)"
+        )
+
+        return tonumber(stored), tonumber(capacity)
+    end)
+
+    if success then
+        return current, maximum
+    end
+
+    return nil, nil
+end
+
+local function IsBackpackFull()
+    local current, maximum = GetBackpackInfo()
+
+    if not current or not maximum or maximum <= 0 then
+        return false
+    end
+
+    return current >= maximum
+end
+
+--==================================================
+-- SMART SELL
+--==================================================
+
+local function SellIfFull()
+    if not IsBackpackFull() then
+        return false
+    end
+
+    if os.clock() - LastSell < SELL_DELAY then
+        return false
+    end
+
+    local current, maximum = GetBackpackInfo()
+
+    LastSell = os.clock()
+
+    UpdateStatus(
+        "Backpack full: " ..
+        current .. "/" .. maximum .. " | Selling"
+    )
+
+    FireRemote(SellAll)
+
+    return true
+end
+
+--==================================================
+-- TREASURE DETECTION
+--==================================================
+
+local function GetTreasures()
+    local ocean = workspace:FindFirstChild("LocalOcean")
+
+    if not ocean then
+        return nil
+    end
+
+    return ocean:FindFirstChild("UncoveredTreasure")
+end
+
+local function GetTreasureInfo(treasure)
+    local id = tonumber(
+        treasure.Name:match("Treasure(%d+)")
+    )
+
+    local item = treasure:FindFirstChild("Item")
+    local rootPart = item and item:FindFirstChild("Root")
+
+    if not id then
+        return nil, nil
+    end
+
+    if not rootPart or not rootPart:IsA("BasePart") then
+        return nil, nil
+    end
+
+    return id, rootPart
+end
+
+local function GetSortedTreasures()
+    local folder = GetTreasures()
+
+    if not folder then
+        return {}
+    end
+
+    local list = {}
+
+    for _, treasure in ipairs(folder:GetChildren()) do
+        local id = tonumber(
+            treasure.Name:match("Treasure(%d+)")
+        )
+
+        if id then
+            table.insert(list, {
+                Object = treasure,
+                ID = id
+            })
+        end
+    end
+
+    table.sort(list, function(a, b)
+        return a.ID < b.ID
+    end)
+
+    return list
+end
+
+--==================================================
+-- COLLECT ONE TREASURE
+--==================================================
+
+local function CollectTreasure(treasure)
+    local id, rootPart = GetTreasureInfo(treasure)
+
+    if not id or not rootPart or not rootPart.Parent then
+        return false
+    end
+
+    local character, root = GetCharacter()
+
+    if not root then
+        return false
+    end
+
+    root.CFrame = rootPart.CFrame + Vector3.new(0, 3, 0)
+
+    task.wait(0.1)
+
+    FireRemote(PickUp, id)
+
+    task.wait(FARM_DELAY)
+
+    return true
+end
+
+--==================================================
+-- TRAIN + REBIRTH (5 MINUTES)
+--==================================================
+
+local function TrainWithRebirth(session)
+    UpdateStatus("Train + Rebirth: 5 minutes")
+    Notify("Train + Rebirth started!")
+
+    local started = os.clock()
+    local lastRebirth = 0
+    local lastTeleport = 0
+
+    while Running
+    and Features.Kaitun
+    and Session == session
+    and os.clock() - started < TRAIN_TIME do
+
+        if os.clock() - lastTeleport >= 3 then
+            if not IsTraining() then
+                TeleportTrain()
+            end
+
+            lastTeleport = os.clock()
+        end
+
+        if os.clock() - lastRebirth >= REBIRTH_INTERVAL then
+            FireRemote(RebirthPurchase)
+
+            lastRebirth = os.clock()
+        end
+
+        task.wait(0.1)
+    end
+end
+
+--==================================================
+-- NORMAL TRAIN (2 MINUTES)
+--==================================================
+
+local function NormalTrain(session)
+    UpdateStatus("Normal Train: 2 minutes")
+    Notify("Normal Train started!")
+
+    local started = os.clock()
+    local lastTeleport = 0
+
+    while Running
+    and Features.Kaitun
+    and Session == session
+    and os.clock() - started < NORMAL_TRAIN_TIME do
+
+        if os.clock() - lastTeleport >= 3 then
+            if not IsTraining() then
+                TeleportTrain()
+            end
+
+            lastTeleport = os.clock()
+        end
+
+        task.wait(0.2)
+    end
+end
+
+--==================================================
+-- AUTO FARM (KAITUN)
+--==================================================
+
+local function FarmTreasures(session)
+    UpdateStatus("Auto Farm started")
+    Notify("Auto Farm Items enabled!")
+
+    while Running
+    and Features.Kaitun
+    and Session == session do
+
+        if SellIfFull() then
+            task.wait(SELL_DELAY)
+            continue
+        end
+
+        local treasures = GetSortedTreasures()
+        local found = false
+
+        for _, entry in ipairs(treasures) do
+            if not Running
+            or not Features.Kaitun
+            or Session ~= session then
+                break
+            end
+
+            if IsBackpackFull() then
+                break
+            end
+
+            local treasure = entry.Object
+
+            if treasure and treasure.Parent then
+                if CollectTreasure(treasure) then
+                    found = true
+                end
+            end
+        end
+
+        if not found then
+            task.wait(1)
+        end
+
+        task.wait(0.1)
+    end
+end
+
+--==================================================
+-- STANDALONE AUTO FARM
+--==================================================
+
+local function StartAutoFarm(session)
+    task.spawn(function()
+        UpdateStatus("Standalone Auto Farm started")
+
+        while Running
+        and Features.AutoFarm
+        and AutoFarmSession == session do
+
+            -- Avoid competing with Kaitun while its training/farming sequence runs.
+            if Features.Kaitun then
+                task.wait(0.5)
+                continue
+            end
+
+            if SellIfFull() then
+                task.wait(SELL_DELAY)
+                continue
+            end
+
+            local treasures = GetSortedTreasures()
+            local found = false
+
+            for _, entry in ipairs(treasures) do
+                if not Running
+                or not Features.AutoFarm
+                or AutoFarmSession ~= session
+                or Features.Kaitun then
+                    break
+                end
+
+                if IsBackpackFull() then
+                    break
+                end
+
+                local treasure = entry.Object
+
+                -- CollectTreasure validates the treasure itself and returns true only when it collected
+                if treasure and treasure.Parent and CollectTreasure(treasure) then
+                    found = true
+                end
+            end
+
+            if not found then
+                task.wait(1)
+            end
+
+            task.wait(0.1)
+        end
+
+        UpdateStatus("Standalone Auto Farm stopped")
+    end)
+end
+
+--==================================================
+-- MAIN KAITUN
+--==================================================
+
+local function StartKaitun(session)
+    task.spawn(function()
+        UpdateStatus("Kaitun started")
+
+        -- 5 MINUTES: TRAIN + REBIRTH
+        TrainWithRebirth(session)
+
+        if not Running
+        or not Features.Kaitun
+        or Session ~= session then
+            return
+        end
+
+        -- 2 MINUTES: NORMAL TRAIN
+        NormalTrain(session)
+
+        if not Running
+        or not Features.Kaitun
+        or Session ~= session then
+            return
+        end
+
+        -- FARM: CONTINUOUS
+        FarmTreasures(session)
+    end)
+end
+
+--==================================================
+-- HOME
+--==================================================
+
+local Home = Window.Home
+
+Home:Section("Dashboard")
+
+Home:Status({
+    Name = "RuzHub Status",
+    Desc = "Successfully loaded"
+})
+
+Home:Section("Discord")
+
+-- pcall: a problem in this optional card must never stop the rest of the script
+local discordOk, discordErr = pcall(function()
+    Home:Discord({
+        Name = "RuzHub",
+        Desc = "Support, updates and announcements",
+        icon = "https://i.postimg.cc/L5pc48gW/ruzhub.png",
+        Action = "Copy",
+        Callback = function()
+            setclipboard("https://discord.gg/XjnYXsxNuZ")
+        end
+    })
+end)
+
+if not discordOk then
+    warn("[RuzHub] Discord card failed (is the hosted ReefUI up to date?):", discordErr)
+end
+
+Home:Section("Controls")
+
+Home:Button({
+    Name = "Stop All",
+    Desc = "Disables all active features",
+    Action = "Stop",
+
+    Callback = function()
+        Session += 1
+        AutoFarmSession += 1
+
+        for name in pairs(Features) do
+            Features[name] = false
+        end
+
+        if WaterToggle then WaterToggle.Set(false) end
+        if SellToggle then SellToggle.Set(false) end
+        if PickupToggle then PickupToggle.Set(false) end
+        if StrawToggle then StrawToggle.Set(false) end
+        if AutoFarmToggle then AutoFarmToggle.Set(false) end
+        if KaitunToggle then KaitunToggle.Set(false) end
+
+        Notify("All features disabled")
+    end
+})
+
+--==================================================
+-- FARM TAB
+--==================================================
+
+local Farm = Window:CreateTab("Farm", "coins")
+
+Farm:Section("Auto Farm")
+
+WaterToggle = Farm:Toggle({
+    Name = "Auto Clicker",
+    Desc = "I don't know if it still works",
+    Default = false,
+
+    Callback = function(value)
+        Features.AutoWater = value
+
+        Notify("Auto Water: " ..
+            (value and "Enabled" or "Disabled"))
+    end
+})
+
+SellToggle = Farm:Toggle({
+    Name = "Auto Sell",
+    Desc = "Sells only when backpack is full",
+    Default = false,
+
+    Callback = function(value)
+        Features.AutoSell = value
+
+        Notify("Auto Sell: " ..
+            (value and "Enabled" or "Disabled"))
+    end
+})
+
+AutoFarmToggle = Farm:Toggle({
+    Name = "Auto Collect And Sell",
+    Desc = "Collects treasures automatically and sells when backpack is full",
+    Default = false,
+
+    Callback = function(value)
+        Features.AutoFarm = value
+        AutoFarmSession += 1
+
+        if value then
+            Notify("Auto Farm enabled")
+            StartAutoFarm(AutoFarmSession)
+        else
+            Notify("Auto Farm disabled")
+            UpdateStatus("Standalone Auto Farm stopped")
+        end
+    end
+})
+
+--==================================================
+-- OCEAN TAB
+--==================================================
+
+local OceanTab = Window:CreateTab("Ocean", "sun")
+
+OceanTab:Section("End")
+
+OceanTab:Toggle({
+    Name = "Auto Walk to end",
+    Desc = "Walks to the destination",
+
+    Callback = function(Value)
+        getgenv().AutoWalk = Value
+
+        if Value then
+            task.spawn(AutoWalk)
+        end
+    end
+})
+
+OceanTab:Section("Collection")
+
+PickupToggle = OceanTab:Toggle({
+    Name = "Auto Collect",
+    Desc = "Automatically detects and collects all available treasures",
+    Default = false,
+
+    Callback = function(value)
+        Features.AutoPickup = value
+
+        Notify("Auto Pick Up: " ..
+            (value and "Enabled" or "Disabled"))
+    end
+})
+
+OceanTab:Section("Pickup Settings")
+
+OceanTab:Slider({
+    Name = "Pickup Value",
+    Desc = "Manual PickUp remote argument",
+    Min = 1,
+    Max = 100,
+    Default = 29,
+    Step = 1,
+
+    Callback = function(value)
+        SelectedPickup = math.floor(value)
+    end
+})
+
+OceanTab:Button({
+    Name = "Manual Pick Up",
+    Desc = "Performs one manual PickUp request",
+    Action = "Execute",
+
+    Callback = function()
+        if FireRemote(PickUp, SelectedPickup) then
+            Notify("PickUp request sent")
+        end
+    end
+})
+
+--==================================================
+-- REBIRTH TAB
+--==================================================
+
+local Rebirth = Window:CreateTab("Rebirth", "icecream")
+
+Rebirth:Section("Rebirth Options")
+
+Rebirth:Toggle({
+    Name = "Auto Rebirth",
+    Desc = "Automatically purchases rebirth every 3 seconds",
+
+    Callback = function(Value)
+        getgenv().AutoRebirth = Value
+
+        if Value then
+            task.spawn(function()
+                while getgenv().AutoRebirth do
+                    if FireRemote(RebirthPurchase) then
+                        Notify("Rebirth request sent")
+                    end
+
+                    task.wait(3)
+                end
+            end)
+        end
+    end
+})
+
+--==================================================
+-- KAITUN TAB
+--==================================================
+
+local KaitunTab = Window:CreateTab("Kaitun", "map")
+
+KaitunTab:Section("Automation")
+
+KaitunToggle = KaitunTab:Toggle({
+    Name = "Enable Kaitun",
+    Desc = "5m Train + Rebirth → 2m Train → Auto Farm",
+    Default = false,
+
+    Callback = function(value)
+        Features.Kaitun = value
+        Session += 1
+
+        if value then
+            Notify("Kaitun enabled")
+            StartKaitun(Session)
+        else
+            Notify("Kaitun disabled")
+            UpdateStatus("Kaitun stopped")
+        end
+    end
+})
+
+--==================================================
+-- AUTO WATER LOOP
+--==================================================
+
+task.spawn(function()
+    while Running do
+        if Features.AutoWater then
+            FireRemote(WaterTap)
+        end
+
+        task.wait(0.1)
+    end
+end)
+
+--==================================================
+-- AUTO SELL LOOP
+--==================================================
+
+task.spawn(function()
+    while Running do
+        if Features.AutoSell then
+            SellIfFull()
+        end
+
+        task.wait(0.5)
+    end
+end)
+
+--==================================================
+-- UPDATED AUTO PICKUP LOOP
+--==================================================
+
+task.spawn(function()
+    while Running do
+
+        -- Kaitun already handles treasure collection.
+        -- Prevents two systems from teleporting simultaneously.
+        if Features.AutoPickup and not Features.Kaitun and not Features.AutoFarm then
+
+            if IsBackpackFull() then
+                if Features.AutoSell then
+                    SellIfFull()
+                end
+
+                task.wait(0.5)
+            else
+                local treasures = GetSortedTreasures()
+                local found = false
+
+                for _, entry in ipairs(treasures) do
+                    if not Running
+                    or not Features.AutoPickup
+                    or Features.Kaitun
+                    or Features.AutoFarm then
+                        break
+                    end
+
+                    if IsBackpackFull() then
+                        break
+                    end
+
+                    local treasure = entry.Object
+
+                    if treasure and treasure.Parent then
+                        if CollectTreasure(treasure) then
+                            found = true
+                        end
+                    end
+                end
+
+                if not found then
+                    task.wait(1)
+                end
+            end
+        end
+
+        task.wait(0.3)
+    end
+end)
+
+--==================================================
+-- AUTO Click
+--==================================================
+
+task.spawn(function()
+    while Running do
+        if Features.AutoStrawTouch then
+            FireRemote(StrawTouch)
+        end
+
+        task.wait(0.5)
+    end
+end)
+
+--==================================================
+-- LOADED
+--==================================================
+
+Notify("RuzHub successfully loaded!")
+
+print("[RuzHub] Loaded successfully.")
