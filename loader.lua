@@ -3,6 +3,8 @@
 local GAME_SCRIPTS = {
     -- [W4] +1 Drink Water for Treasure
     [10777275525] = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/%2B1DrinkWaterForTreasure",
+    -- [W8] +1 Drain Water For Treasure
+    [129172691103247] = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/1DrainWaterForTreasure",
     -- 99 Nights
     [7326934954] = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/99Nights.lua",
     -- Pass or Die
