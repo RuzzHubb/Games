@@ -46,7 +46,7 @@ local CONFIG = {
     Title = "RuzHub",
     Subtitle = "by: Zoombie",
     Credit = "Made by RuzHub",
-    ToggleKey = Enum.KeyCode.RightShift,
+    ToggleKey = Enum.KeyCode.G,
     Loading = false,
 
     -- Use a Roblox image ID or a direct PNG/JPG URL.
