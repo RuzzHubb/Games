@@ -45,7 +45,7 @@ local Library = loadstring(game:HttpGet(
 local CONFIG = {
     Title = "RuzHub",
     Subtitle = "by: Zoombie",
-    Credit = "Made by RuzHub",
+    Credit = "Made by Zoombie",
     ToggleKey = Enum.KeyCode.G,
     Loading = false,
 
