@@ -1,9 +1,10 @@
 -- RuzHub | Game Loader
 
 local GAME_SCRIPTS = {
+    -- [W4] +1 Drink Water for Treasure
+    [10777275525] = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/%2B1DrinkWaterForTreasure",
     -- 99 Nights
     [7326934954] = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/99Nights.lua",
-
     -- Pass or Die
     [119564951960102] = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/PassOrDie.lua"
 }
