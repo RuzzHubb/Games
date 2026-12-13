@@ -1,0 +1,866 @@
+
+--==================================================
+-- RUZHUB | HUSS VALLEY
+-- UI: ReefUI
+-- Developer: Zoombie
+--==================================================
+
+-- LOAD UI
+local Library = loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/RuzzHubb/Ui/refs/heads/main/Library.lua"
+))()
+
+--==================================================
+-- SERVICES
+--==================================================
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Player = Players.LocalPlayer
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+--==================================================
+-- CONFIGURATION
+--==================================================
+
+local CONFIG = {
+    Title = "RuzHub",
+    Subtitle = "by: Zoombie",
+    Credit = "Made by Zoombie",
+    ToggleKey = Enum.KeyCode.G,
+    Loading = True,
+    Icon = "https://i.postimg.cc/L5pc48gW/ruzhub.png"
+}
+
+--==================================================
+-- VARIABLES
+--==================================================
+
+local States = {
+    AutoClick = false,
+    AutoPickup = false,
+    AutoRebirth = false
+}
+
+local Connections = {}
+local PickupBusy = {}
+
+--==================================================
+-- CREATE WINDOW
+--==================================================
+
+local Window = Library:CreateWindow({
+    Title = CONFIG.Title,
+    Subtitle = CONFIG.Subtitle,
+    Credit = CONFIG.Credit,
+    ToggleKey = CONFIG.ToggleKey,
+    Loading = CONFIG.Loading,
+
+    Icon = (function(value)
+        value = tostring(value or "")
+
+        if value:match("^%d+$") then
+            return "rbxassetid://" .. value
+        end
+
+        if value:match("^rbxassetid://%d+$") then
+            return value
+        end
+
+        if value:match("^https?://") then
+            local getAsset = getcustomasset or getsynasset
+
+            if type(getAsset) == "function"
+                and type(writefile) == "function" then
+
+                local ok, data = pcall(function()
+                    return game:HttpGet(value)
+                end)
+
+                if ok and type(data) == "string" and #data > 0 then
+                    local file = "RuzHub_WindowIcon.png"
+
+                    if pcall(writefile, file, data) then
+                        local assetOk, asset = pcall(getAsset, file)
+
+                        if assetOk then
+                            return asset
+                        end
+                    end
+                end
+            end
+        end
+
+        return value
+    end)(CONFIG.Icon)
+})
+
+--==================================================
+-- NOTIFICATION
+--==================================================
+
+local function Notify(title, message)
+    pcall(function()
+        Window:Notify({
+            Title = title,
+            Text = message,
+            Duration = 3
+        })
+    end)
+end
+
+--==================================================
+-- REMOTES (CORRIGIDO)
+--==================================================
+
+local function Fire(name, ...)
+    local remote = Remotes:FindFirstChild(name)
+
+    if not remote then
+        return false
+    end
+
+    local args = table.pack(...)
+
+    return pcall(function()
+        remote:FireServer(table.unpack(args, 1, args.n))
+    end)
+end
+
+local function Invoke(name, ...)
+    local remote = Remotes:FindFirstChild(name)
+
+    if not remote then
+        return false, "Remote not found"
+    end
+
+    local args = table.pack(...)
+
+    return pcall(function()
+        return remote:InvokeServer(table.unpack(args, 1, args.n))
+    end)
+end
+
+--==================================================
+-- HOME
+--==================================================
+
+local Home = Window.Home
+
+Home:Section("Dashboard")
+
+Home:Status({
+    Name = "RuzHub Status",
+    Desc = "Successfully loaded"
+})
+
+Home:Section("Discord")
+
+pcall(function()
+    Home:Discord({
+        Name = "RuzHub",
+        Desc = "Support, updates and announcements",
+        icon = CONFIG.Icon,
+        Action = "Copy",
+
+        Callback = function()
+            setclipboard("https://discord.gg/XjnYXsxNuZ")
+        end
+    })
+end)
+
+--==================================================
+-- TABS
+--==================================================
+
+local Farm = Window:CreateTab("Farm", "apple")
+local PlayerTab = Window:CreateTab("Player", "user")
+local Shop = Window:CreateTab("Shop", "shopping-cart")
+local Misc = Window:CreateTab("Misc", "settings")
+
+--==================================================
+-- FARM | AUTO CLICK
+--==================================================
+
+Farm:Section("Auto Click")
+
+Farm:Toggle({
+    Name = "Auto Click",
+    Desc = "Continuous clicking without an added delay",
+    Default = false,
+
+    Callback = function(value)
+        States.AutoClick = value
+
+        if Connections.AutoClick then
+            Connections.AutoClick:Disconnect()
+            Connections.AutoClick = nil
+        end
+
+        if value then
+            Connections.AutoClick = RunService.Heartbeat:Connect(function()
+                if States.AutoClick then
+                    Fire("Click")
+                end
+            end)
+        end
+    end
+})
+
+
+
+
+
+--// RUZHUB | AUTO FARM
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LocalPlayer = Players.LocalPlayer
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local SellRemote = Remotes:WaitForChild("Sell")
+
+local AutoFarm = false
+local AutoFarmRunning = false
+local Collecting = {}
+
+local TargetPosition = Vector3.new(0, -477, -1657)
+
+--// CHARACTER
+
+local function GetCharacter()
+    local Character = LocalPlayer.Character
+    if not Character then return end
+
+    local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+    local Root = Character:FindFirstChild("HumanoidRootPart")
+
+    if not Humanoid or not Root then return end
+
+    return Character, Humanoid, Root
+end
+
+--// AUTO SELL LOOP
+
+local function StartAutoSell()
+    task.spawn(function()
+        while AutoFarm do
+            local Success, Error = pcall(function()
+                return SellRemote:InvokeServer("all")
+            end)
+
+            if not Success then
+                warn("[RuzHub] Sell error:", Error)
+            end
+
+            task.wait(1)
+        end
+    end)
+end
+
+--// COLLECT TREASURES
+
+local function CollectTreasures()
+    local Lakes = workspace:FindFirstChild("MyLakes")
+    if not Lakes then return end
+
+    local _, _, Root = GetCharacter()
+    if not Root then return end
+
+    local Items = {}
+
+    for _, Item in ipairs(Lakes:GetChildren()) do
+        if not AutoFarm then break end
+
+        if Item:IsA("Model") and not Collecting[Item] then
+            local Prompt = Item:FindFirstChildWhichIsA(
+                "ProximityPrompt", true
+            )
+
+            local Part = Prompt and Prompt.Parent
+
+            if Prompt and Prompt.Enabled
+                and Part and Part:IsA("BasePart") then
+
+                table.insert(Items, {
+                    Model = Item,
+                    Prompt = Prompt,
+                    Part = Part,
+                    Distance = (Root.Position - Part.Position).Magnitude
+                })
+            end
+        end
+    end
+
+    table.sort(Items, function(A, B)
+        return A.Distance < B.Distance
+    end)
+
+    for _, Data in ipairs(Items) do
+        if not AutoFarm then break end
+
+        if Data.Model.Parent and Data.Prompt.Parent
+            and Data.Prompt.Enabled then
+
+            local _, _, CurrentRoot = GetCharacter()
+            if not CurrentRoot then break end
+
+            Collecting[Data.Model] = true
+
+            pcall(function()
+                CurrentRoot.CFrame =
+                    Data.Part.CFrame * CFrame.new(0, 3, 0)
+
+                if fireproximityprompt then
+                    fireproximityprompt(Data.Prompt)
+                end
+            end)
+
+            task.wait(0.05)
+
+            if not Data.Model.Parent or not Data.Prompt.Parent then
+                Collecting[Data.Model] = nil
+            else
+                task.delay(0.5, function()
+                    Collecting[Data.Model] = nil
+                end)
+            end
+        end
+    end
+end
+
+--// WALK TO TARGET
+
+local function WalkToTarget()
+    while AutoFarm do
+        local _, Humanoid, Root = GetCharacter()
+
+        if not Humanoid or not Root then
+            task.wait(0.3)
+            continue
+        end
+
+        local Distance = (Root.Position - TargetPosition).Magnitude
+
+        if Distance <= 7 then
+            Humanoid:MoveTo(Root.Position)
+            return true
+        end
+
+        Humanoid:MoveTo(TargetPosition)
+
+        CollectTreasures()
+
+        task.wait(0.5)
+    end
+
+    return false
+end
+
+--// MAIN LOOP
+
+local function StartAutoFarm()
+    if AutoFarmRunning then return end
+
+    AutoFarmRunning = true
+
+    task.spawn(function()
+        local Success, Error = pcall(function()
+
+            -- 1. HOME TP
+            if typeof(Fire) == "function" then
+                Fire("Home")
+            else
+                warn("[RuzHub] Fire function not found!")
+            end
+
+            task.wait(1)
+
+            -- 2. START SELL LOOP
+            StartAutoSell()
+
+            -- 3. FARM LOOP
+            while AutoFarm do
+                CollectTreasures()
+
+                if not AutoFarm then break end
+
+                local _, _, Root = GetCharacter()
+
+                if Root then
+                    local Distance =
+                        (Root.Position - TargetPosition).Magnitude
+
+                    if Distance > 7 then
+                        WalkToTarget()
+                    end
+                end
+
+                task.wait(0.2)
+            end
+        end)
+
+        if not Success then
+            warn("[RuzHub AutoFarm]", Error)
+        end
+
+        AutoFarmRunning = false
+    end)
+end
+
+--// TOGGLE
+
+Farm:Toggle({
+    Name = "Auto Farm",
+    Desc = "Home TP, collect, walk and sell automatically",
+    Default = false,
+
+    Callback = function(Value)
+        AutoFarm = Value
+
+        if Value then
+            StartAutoFarm()
+        else
+            local _, Humanoid, Root = GetCharacter()
+
+            if Humanoid and Root then
+                Humanoid:MoveTo(Root.Position)
+            end
+
+            table.clear(Collecting)
+        end
+    end
+})
+
+
+--==================================================
+-- FARM | AUTO PICKUP
+--==================================================
+
+Farm:Section("Auto Collection")
+
+local KnownItems = {
+    SilverSpoon = {70065},
+    SoggySock = {70066, 70069},
+    BottleCap = {70067},
+    OldBoot = {70068, 70010},
+    OldCompass = {70070}
+}
+
+local function GetUID(object)
+    for name, value in pairs(object:GetAttributes()) do
+        if tostring(name):lower() == "uid"
+            or tostring(name):lower() == "id" then
+
+            local number = tonumber(value)
+
+            if number then
+                return {number}
+            end
+        end
+    end
+
+    for _, child in ipairs(object:GetDescendants()) do
+        if child:IsA("ValueBase") then
+            local name = child.Name:lower()
+
+            if name == "uid" or name == "id" then
+                local number = tonumber(child.Value)
+
+                if number then
+                    return {number}
+                end
+            end
+        end
+    end
+
+    return KnownItems[object.Name] or {}
+end
+
+local function GetItemModels()
+    local folder = workspace:FindFirstChild("MyLakes")
+
+    if not folder then
+        return {}
+    end
+
+    local items = {}
+
+    for _, object in ipairs(folder:GetChildren()) do
+        if object:IsA("Model") or object:IsA("BasePart") then
+            table.insert(items, object)
+        end
+    end
+
+    return items
+end
+
+--// AUTO COLLECT COM TELEPORTE
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local AutoCollect = false
+local Collecting = false
+
+local function CollectTreasures()
+    if Collecting then return end
+    Collecting = true
+
+    while AutoCollect do
+        local Character = LocalPlayer.Character
+        local HRP = Character and Character:FindFirstChild("HumanoidRootPart")
+        local Lakes = workspace:FindFirstChild("MyLakes")
+
+        if HRP and Lakes then
+            for _, Item in ipairs(Lakes:GetChildren()) do
+                if not AutoCollect then break end
+
+                if Item:IsA("Model") then
+                    local Prompt = Item:FindFirstChildWhichIsA(
+                        "ProximityPrompt",
+                        true
+                    )
+
+                    local Part = Prompt and Prompt.Parent
+
+                    if Prompt and Part and Part:IsA("BasePart") then
+                        pcall(function()
+                            HRP.CFrame = Part.CFrame * CFrame.new(0, 2, 0)
+
+                            task.wait(0.03)
+
+                            if fireproximityprompt then
+                                fireproximityprompt(Prompt)
+                            end
+                        end)
+
+                        task.wait(0.05)
+                    end
+                end
+            end
+        end
+
+        task.wait(0.03)
+    end
+
+    Collecting = false
+end
+
+Farm:Toggle({
+    Name = "TP Auto Collect",
+    Default = false,
+    Callback = function(Value)
+        AutoCollect = Value
+
+        if Value then
+            task.spawn(CollectTreasures)
+        end
+    end
+})
+
+--==================================================
+-- FARM | SELL
+--==================================================
+
+Farm:Section("Inventory")
+
+local AutoSellAll = false
+
+Farm:Toggle({
+    Name = "Auto Sell All",
+    Desc = "Automatically sells all collected items",
+    Default = false,
+
+    Callback = function(Value)
+        AutoSellAll = Value
+
+        if Value then
+            task.spawn(function()
+                while AutoSellAll do
+                    local ok = Invoke("Sell", "all")
+
+                    if not ok then
+                        Notify("RuzHub", "Sell failed")
+                    end
+
+                    task.wait(1)
+                end
+            end)
+        end
+    end
+})
+
+--==================================================
+-- FARM | REBIRTH
+--==================================================
+
+Farm:Section("Progression")
+
+Farm:Button({
+    Name = "Rebirth",
+    Desc = "Perform one rebirth",
+    Action = "Rebirth",
+
+    Callback = function()
+        local ok = Invoke("Rebirth")
+
+        Notify(
+            "RuzHub",
+            ok and "Rebirth requested" or "Rebirth failed"
+        )
+    end
+})
+
+Farm:Toggle({
+    Name = "Auto Rebirth",
+    Desc = "Automatically requests rebirth",
+    Default = false,
+
+    Callback = function(value)
+        States.AutoRebirth = value
+
+        if Connections.AutoRebirth then
+            Connections.AutoRebirth:Disconnect()
+            Connections.AutoRebirth = nil
+        end
+
+        if value then
+            Connections.AutoRebirth = RunService.Heartbeat:Connect(function()
+                if not States.AutoRebirth then
+                    return
+                end
+
+                if not Connections.RebirthBusy then
+                    Connections.RebirthBusy = true
+
+                    task.spawn(function()
+                        Invoke("Rebirth")
+                        task.wait(1)
+                        Connections.RebirthBusy = false
+                    end)
+                end
+            end)
+        end
+    end
+})
+
+--==================================================
+-- PLAYER | HOME TP
+--==================================================
+
+PlayerTab:Section("Teleport")
+
+PlayerTab:Button({
+    Name = "Home TP",
+    Desc = "Teleport back home",
+    Action = "Teleport",
+
+    Callback = function()
+        Fire("Home")
+    end
+})
+
+--==================================================
+-- PLAYER | TRAINING
+--==================================================
+
+PlayerTab:Section("Training Locations")
+
+local TrainingLocations = {
+    ["Free"] = Vector3.new(-66, 7, 38),
+    ["2 Rebirths"] = Vector3.new(-67, 7, 14),
+    ["4 Rebirths"] = Vector3.new(-66, 7, -14),
+    ["6 Rebirths"] = Vector3.new(-65, 7, -40),
+    ["8 Rebirths"] = Vector3.new(-82, 7, 45),
+    ["10 Rebirths"] = Vector3.new(-83, 7, -44)
+}
+
+PlayerTab:Dropdown({
+    Name = "Training Location",
+    Desc = "Choose a training location",
+
+    Options = {
+        "Free",
+        "2 Rebirths",
+        "4 Rebirths",
+        "6 Rebirths",
+        "8 Rebirths",
+        "10 Rebirths"
+    },
+
+    Default = "Free",
+
+    Callback = function(value)
+        local position = TrainingLocations[value]
+
+        if not position then
+            return
+        end
+
+        local character = Player.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+
+        if root then
+            root.CFrame = CFrame.new(position)
+        end
+    end
+})
+
+--==================================================
+-- SHOP | PUMP
+--==================================================
+
+Shop:Section("Pump")
+
+Shop:Dropdown({
+    Name = "Pump Level",
+    Desc = "Select pump level",
+
+    Options = {
+        "1","2","3","4","5","6","7",
+        "8","9","10","11","12","13",
+        "14","15","16","17","18","19",
+        "20","21"
+    },
+
+    Default = "1",
+
+    Callback = function(value)
+        local level = tonumber(value)
+
+        if level then
+            local ok = Invoke("BuyPump", level)
+
+            Notify(
+                "RuzHub",
+                ok and "Pump purchase requested" or "Purchase failed"
+            )
+        end
+    end
+})
+
+--==================================================
+-- SHOP | UPGRADES
+--==================================================
+
+Shop:Section("Upgrades")
+
+local function BuyUpgrade(name)
+    local ok = Invoke("BuyUpgrade", name)
+
+    Notify(
+        "RuzHub",
+        ok and (name .. " purchase requested")
+        or (name .. " purchase failed")
+    )
+end
+
+Shop:Button({
+    Name = "Backpack",
+    Desc = "Upgrade backpack capacity",
+    Action = "Buy",
+
+    Callback = function()
+        BuyUpgrade("Backpack")
+    end
+})
+
+Shop:Button({
+    Name = "Walkspeed",
+    Desc = "Upgrade walking speed",
+    Action = "Buy",
+
+    Callback = function()
+        BuyUpgrade("Walkspeed")
+    end
+})
+
+Shop:Button({
+    Name = "Luck",
+    Desc = "Upgrade luck",
+    Action = "Buy",
+
+    Callback = function()
+        BuyUpgrade("Luck")
+    end
+})
+
+--==================================================
+-- MISC | REWARDS
+--==================================================
+
+local AutoPlaytime = false
+
+Misc:Toggle({
+    Name = "Auto Playtime Rewards",
+    Desc = "Automatically claims rewards 1-12 every 3 seconds",
+    Default = false,
+
+    Callback = function(Value)
+        AutoPlaytime = Value
+
+        if Value then
+            task.spawn(function()
+                while AutoPlaytime do
+                    for i = 1, 12 do
+                        if not AutoPlaytime then break end
+
+                        local ok = Invoke("ClaimPlaytime", i)
+
+                        print(
+                            "[RuzHub] Playtime Reward",
+                            i,
+                            ok and "Claimed" or "Failed"
+                        )
+                    end
+
+                    task.wait(15)
+                end
+            end)
+        end
+    end
+})
+
+--==================================================
+-- MISC | AURA
+--==================================================
+
+Misc:Section("Aura")
+
+Misc:Button({
+    Name = "Spin Money Aura (100K $)",
+    Desc = "Spin aura using money",
+    Action = "Spin",
+
+    Callback = function()
+        local ok = Invoke("SpinAura", "Money")
+
+        Notify(
+            "RuzHub",
+            ok and "Spin requested" or "Spin failed"
+        )
+    end
+})
+
+--==================================================
+-- CLEANUP
+--==================================================
+
+Players.PlayerRemoving:Connect(function(player)
+    if player == Player then
+        States.AutoClick = false
+        States.AutoPickup = false
+        States.AutoRebirth = false
+
+        for _, connection in pairs(Connections) do
+            if typeof(connection) == "RBXScriptConnection" then
+                connection:Disconnect()
+            end
+        end
+    end
+end)
+
+print("[RuzHub] Successfully loaded!")
