@@ -112,7 +112,7 @@ local function Notify(title, message)
 end
 
 --==================================================
--- REMOTES (CORRIGIDO)
+-- REMOTES (FIXED)
 --==================================================
 
 local function Fire(name, ...)
