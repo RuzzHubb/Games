@@ -12,7 +12,7 @@ local AllowedPlaces = {
 }
 
 if not AllowedPlaces[game.PlaceId] then
-    game.Players.LocalPlayer:Kick("This experience is not supported, please execute FTF RuzHub in Flee the Facility only. NexVoid On Top!")
+    game.Players.LocalPlayer:Kick("This experience is not supported, please execute FTF RuzHub in Flee the Facility only. Zoombie On Top!")
     return
 end
 
