@@ -11,6 +11,14 @@ local GAME_SCRIPTS = {
     [119564951960102] = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/PassOrDie.lua"
 }
 
+-- Natural Disaster
+local NTR_PLACES = {
+    [142823291] = true,
+    [80469437126309] = true,
+
+    NTR = "https://api.rubis.app/v2/scrap/tgj4x6q48fkDli9n/raw"
+}
+
 -- Flee the Facility
 local FTF_PLACES = {
     [893973440] = true,
@@ -27,7 +35,9 @@ local URLS = {
 local gameId = game.GameId
 local placeId = game.PlaceId
 
-local selectedURL = FTF_PLACES[placeId] and FTF_PLACES.FTF
+local selectedURL =
+    FTF_PLACES[placeId] and FTF_PLACES.FTF
+    or NTR_PLACES[placeId] and NTR_PLACES.NTR
     or GAME_SCRIPTS[gameId]
     or GAME_SCRIPTS[placeId]
     or URLS.UNIVERSAL
