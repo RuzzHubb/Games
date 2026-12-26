@@ -11,7 +11,7 @@ local GAME_SCRIPTS = {
     [119564951960102] = "https://raw.githubusercontent.com/RuzzHubb/Games/refs/heads/main/PassOrDie.lua"
 }
 
--- Natural Disaster
+-- +1 Fish For click
 local NTR_PLACES = {
     [142823291] = true,
     [80469437126309] = true,
